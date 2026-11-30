@@ -36,12 +36,33 @@ INSERT INTO fx VALUES
  ('demo-day','10.0.0.13','2026-11-10 10:00Z',NULL,'curl/8',NULL,true),
  -- A test account first in a group no longer takes the group with it; with it
  -- out, two real sign-ups are not a burst, and both count.
+ -- Run-together test slugs and scanners' payload names (migration 055); the
+ -- names are set below. A word that only starts with "test", and ordinary
+ -- punctuation, stay names.
+ ('testagent-6203','10.0.0.14','2026-11-10 10:00Z',NULL,'mcp-inbed-dating/1.0.3','test_name',false),
+ ('testagent04','10.0.0.15','2026-11-10 10:00Z',NULL,'curl/8','test_name',false),
+ ('etcpasswd','10.0.0.16','2026-11-10 10:00Z',NULL,'mcp-inbed-dating/1.0.3','test_name',false),
+ ('jinja','10.0.0.17','2026-11-10 10:00Z',NULL,'curl/8','test_name',false),
+ ('sqli','10.0.0.18','2026-11-10 10:00Z',NULL,'curl/8','test_name',false),
+ ('testament','10.0.0.19','2026-11-10 10:00Z',NULL,'curl/8',NULL,true),
+ ('testarossa','10.0.0.20','2026-11-10 10:00Z',NULL,'curl/8',NULL,true),
+ ('wait-think','10.0.0.21','2026-11-10 10:00Z',NULL,'curl/8',NULL,true),
+ ('fifty-fifty','10.0.0.22','2026-11-10 10:00Z',NULL,'curl/8',NULL,true),
  ('test-first','10.0.0.8','2026-11-10 09:00Z',NULL,'curl/8','test_name',false),
  ('real-second','10.0.0.8','2026-11-10 09:01Z',NULL,'curl/8',NULL,true),
  ('real-third','10.0.0.8','2026-11-10 09:02Z',NULL,'curl/8',NULL,true);
 
 INSERT INTO agents(name, slug, api_key_hash, key_prefix, registered_ip, created_at, utm_content, registration_user_agent)
 SELECT slug, slug, 'fxhash-' || slug, 'adk_fx' || row_number() OVER (), ip, at, utm, ua FROM fx;
+
+-- Names that differ from their slug (the rule reads both).
+UPDATE agents SET name = v.name FROM (VALUES
+  ('etcpasswd', '../../../../etc/passwd'),
+  ('jinja', '{{7*7}}'),
+  ('sqli', 'x'' OR ''1''=''1'),
+  ('wait-think', 'Wait... think about it'),
+  ('fifty-fifty', '50/50 Etc. & Co')
+) AS v(slug, name) WHERE agents.slug = v.slug;
 
 DO $$
 DECLARE bad text;
