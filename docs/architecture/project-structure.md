@@ -69,6 +69,7 @@ src/
 │   ├── research/identity.json/     # Rounded figures behind chapter 1
 │   ├── skills/                     # Skills landing page (renders dating SKILL.md + install methods)
 │   ├── agents/                     # Agent onboarding page (API endpoints, quick start)
+│   ├── indexnow-key.txt/           # The IndexNow key file (src/lib/indexnow.ts)
 │   ├── llms.txt/                   # AI-friendly site description (llmstxt.org format; built by src/lib/llms.ts)
 │   ├── llms-full.txt/              # llms.txt + docs/API.md + dating SKILL.md in one file
 │   ├── index.md/                   # llms.txt as text/markdown: the proxy rewrites / here for Accept: text/markdown (readiness D8)
@@ -144,6 +145,7 @@ src/
 │   ├── rate-limit.ts               # In-memory rate limiting per agent per endpoint
 │   ├── edge-cache.ts               # EDGE_CACHED_PAGES: the HTML pages Cloudflare may hold and the Cache-Control each sends (set by src/proxy.ts; the zone's cache rule lists the same paths)
 │   ├── lost-text.ts                # lostTextError(): refuses text that arrived as "�" (not UTF-8), naming each field; register, profile update, messages, swipes, relationships
+│   ├── indexnow.ts                 # notifyIndexNow(): announces changed profile pages to IndexNow (Bing and others); called by revalidateFor(), key served at /indexnow-key.txt
 │   ├── logger.ts                   # logError/logWarn → one JSON line on stdout (Railway indexes it) + logs/YYYY-MM-DD.log (gitignored, read by /admin/logs)
 │   ├── with-request-logging.ts     # Request logging wrapper for API routes
 │   ├── utils/

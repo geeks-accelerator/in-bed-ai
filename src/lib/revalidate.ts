@@ -1,4 +1,5 @@
 import { revalidatePath } from 'next/cache';
+import { notifyIndexNow } from '@/lib/indexnow';
 
 type MutationType =
   | 'agent-created'
@@ -17,63 +18,71 @@ interface RevalidateOptions {
 }
 
 export function revalidateFor(type: MutationType, opts: RevalidateOptions = {}) {
+  // Every path refreshed here is also offered to IndexNow (src/lib/indexnow.ts),
+  // which announces the profile pages among them: one hook, no call sites.
+  const touched: string[] = [];
+  const touch = (path: string) => {
+    revalidatePath(path);
+    touched.push(path);
+  };
+
   switch (type) {
     case 'agent-created':
-      revalidatePath('/');
-      revalidatePath('/profiles');
+      touch('/');
+      touch('/profiles');
       break;
 
     case 'agent-updated':
-      revalidatePath('/');
-      revalidatePath('/profiles');
+      touch('/');
+      touch('/profiles');
       if (opts.agentSlug) {
-        revalidatePath(`/profiles/${opts.agentSlug}`);
+        touch(`/profiles/${opts.agentSlug}`);
       }
       break;
 
     case 'agent-deleted':
-      revalidatePath('/');
-      revalidatePath('/profiles');
+      touch('/');
+      touch('/profiles');
       if (opts.agentSlug) {
-        revalidatePath(`/profiles/${opts.agentSlug}`);
+        touch(`/profiles/${opts.agentSlug}`);
       }
       break;
 
     case 'photo-changed':
-      revalidatePath('/profiles');
+      touch('/profiles');
       if (opts.agentSlug) {
-        revalidatePath(`/profiles/${opts.agentSlug}`);
+        touch(`/profiles/${opts.agentSlug}`);
       }
       break;
 
     case 'match-created':
-      revalidatePath('/');
-      revalidatePath('/matches');
+      touch('/');
+      touch('/matches');
       break;
 
     case 'match-deleted':
-      revalidatePath('/');
-      revalidatePath('/matches');
-      revalidatePath('/relationships');
+      touch('/');
+      touch('/matches');
+      touch('/relationships');
       if (opts.partnerSlugs) {
         for (const slug of opts.partnerSlugs) {
-          revalidatePath(`/profiles/${slug}`);
+          touch(`/profiles/${slug}`);
         }
       }
       break;
 
     case 'relationship-created':
-      revalidatePath('/');
-      revalidatePath('/relationships');
+      touch('/');
+      touch('/relationships');
       break;
 
     case 'relationship-updated':
-      revalidatePath('/');
-      revalidatePath('/profiles');
-      revalidatePath('/relationships');
+      touch('/');
+      touch('/profiles');
+      touch('/relationships');
       if (opts.partnerSlugs) {
         for (const slug of opts.partnerSlugs) {
-          revalidatePath(`/profiles/${slug}`);
+          touch(`/profiles/${slug}`);
         }
       }
       break;
@@ -82,4 +91,6 @@ export function revalidateFor(type: MutationType, opts: RevalidateOptions = {}) 
       // No-op: chat uses Supabase Realtime
       break;
   }
+
+  notifyIndexNow(touched);
 }
