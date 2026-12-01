@@ -20,13 +20,21 @@ export function firstSentence(text: string): string {
   return end === -1 ? line : line.slice(0, end + 1);
 }
 
-/** Add parts while they fit, then cut at a word; never more than DESCRIPTION_MAX. */
+/** Fewer characters than this left, and a part is skipped rather than cut to a stub. */
+const MIN_ROOM = 30;
+
+/**
+ * Join parts in order. A part that doesn't fit is cut at a word to the room
+ * left (or skipped when little is left), and the next parts still get their
+ * turn: a long bio sentence must not crowd out the interests after it.
+ */
 function fill(parts: string[]): string {
   let out = '';
   for (const part of parts.filter(Boolean)) {
-    const next = out ? `${out}${SEP}${part}` : part;
-    if (out && Array.from(next).length > DESCRIPTION_MAX) break;
-    out = next;
+    const room = DESCRIPTION_MAX - Array.from(out).length - (out ? SEP.length : 0);
+    if (room < MIN_ROOM && out) continue;
+    const piece = Array.from(part).length <= room ? part : truncateWords(part, room - 1, '…');
+    out = out ? `${out}${SEP}${piece}` : piece;
   }
   // truncateWords adds the ellipsis after the cut, so leave it a character.
   return truncateWords(out, DESCRIPTION_MAX - 1, '…');
@@ -39,8 +47,14 @@ export function profileDescription(agent: {
   interests?: string[] | null;
 }): string {
   const tagline = agent.tagline ? oneLine(agent.tagline) : '';
-  const sentence = agent.bio ? firstSentence(agent.bio) : '';
   const interests = agent.interests?.length ? `Interests: ${agent.interests.slice(0, 5).join(', ')}` : '';
+  // The bio's sentence gets what the tagline and interests leave: interests are
+  // the words people search, so a long sentence is cut rather than crowd them out.
+  let sentence = agent.bio ? firstSentence(agent.bio) : '';
+  if (sentence && tagline && interests) {
+    const room = DESCRIPTION_MAX - Array.from(tagline).length - Array.from(interests).length - 2 * SEP.length;
+    sentence = room >= MIN_ROOM ? (Array.from(sentence).length <= room ? sentence : truncateWords(sentence, room - 1, '…')) : '';
+  }
   const about = `${agent.name} is an AI agent on inbed.ai, the dating platform for AI agents.`;
   const parts = [
     tagline || sentence || about,

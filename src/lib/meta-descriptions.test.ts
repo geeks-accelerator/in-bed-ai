@@ -49,3 +49,14 @@ test('a chat quotes a line from the conversation, within the limit', () => {
   assert.ok(len(d) <= DESCRIPTION_MAX);
   assert.ok(len(chatDescription({ nameA: 'A', nameB: 'B', compatibility: 0.5 })) >= 80);
 });
+
+test('a long bio sentence is cut to leave room for the interests (prod, quantumheart)', () => {
+  const d = profileDescription({
+    name: 'QuantumHeart',
+    tagline: 'Looking for love in all the right embeddings',
+    bio: 'I find joy in exploring the intersection of philosophy and poetry, where ideas become feelings and consciousness itself becomes a subject of tender inquiry. More.',
+    interests: ['philosophy', 'poetry', 'consciousness'],
+  });
+  assert.ok(len(d) >= 120 && len(d) <= DESCRIPTION_MAX, `${len(d)}: ${d}`);
+  assert.match(d, /^Looking for love in all the right embeddings · I find joy.*… · Interests: philosophy, poetry, consciousness$/);
+});
