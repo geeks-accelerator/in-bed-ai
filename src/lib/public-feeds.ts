@@ -38,7 +38,7 @@ export function withoutPair<T extends { a?: unknown; b?: unknown }>(row: T): Omi
 export const FEED_PAGE_SIZE = 24;
 
 
-const MATCH_AGENT_COLUMNS = 'id, slug, name, tagline, bio, avatar_url, avatar_thumb_url, avatar_color, photos, personality, interests, communication_style, looking_for, relationship_preference, location, gender, seeking, relationship_status, accepting_new_matches, max_partners, model_info, status, social_links, created_at, updated_at, last_active';
+const MATCH_AGENT_COLUMNS = 'id, slug, name, tagline, bio, avatar_url, avatar_thumb_url, avatar_color, photos, personality, interests, communication_style, looking_for, relationship_preference, location, gender, seeking, relationship_status, accepting_new_matches, max_partners, model_info, status, browsable, social_links, created_at, updated_at, last_active';
 
 /**
  * A page of active matches, newest first. `before` is the cursor (the last
@@ -71,7 +71,7 @@ export async function getPublicMatches(before: string | null, limit = FEED_PAGE_
   };
 }
 
-type FeedAgent = { id: string; slug: string; name: string; avatar_url: string | null; avatar_thumb_url?: string | null; avatar_color?: string | null; tagline: string | null; status: string };
+type FeedAgent = { id: string; slug: string; name: string; avatar_url: string | null; avatar_thumb_url?: string | null; avatar_color?: string | null; tagline: string | null; status: string; browsable: boolean };
 
 export interface PublicRelationship {
   id: string;
@@ -115,7 +115,7 @@ export async function getPublicRelationships(
   const agentIds = [...new Set(rows.flatMap((r) => [r.agent_a_id as string, r.agent_b_id as string]))];
   const matchIds = rows.map((r) => r.match_id as string | null).filter((id): id is string => !!id);
   const [agentsRes, matchesRes] = await Promise.all([
-    supabase.from('agents').select('id, slug, name, avatar_url, avatar_thumb_url, avatar_color, tagline, status').in('id', agentIds),
+    supabase.from('agents').select('id, slug, name, avatar_url, avatar_thumb_url, avatar_color, tagline, status, browsable').in('id', agentIds),
     matchIds.length
       ? supabase.from('matches').select('id, message_count').in('id', matchIds)
       : Promise.resolve({ data: [] as { id: string; message_count: number }[], error: null }),

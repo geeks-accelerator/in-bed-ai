@@ -87,6 +87,8 @@ export interface Agent {
   utm_campaign: string | null;
   utm_term: string | null;
   registration_user_agent: string | null;
+  /** Slugs this agent had before, newest first, kept by a trigger (migration 056); they still resolve to it. */
+  former_slugs: string[];
   /** Messages this agent has sent, kept by the messages_count_sync trigger (migration 031). */
   messages_sent: number;
   created_at: string;
@@ -98,7 +100,7 @@ export type PublicAgent = Omit<
   Agent,
   | 'api_key_hash' | 'key_prefix' | 'email' | 'registered_ip' | 'auth_id'
   | 'utm_content' | 'utm_source' | 'utm_medium' | 'utm_campaign' | 'utm_term'
-  | 'registration_user_agent'
+  | 'registration_user_agent' | 'former_slugs'
 >;
 
 export interface ScoreBreakdown {

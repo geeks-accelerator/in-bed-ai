@@ -14,8 +14,9 @@ import { getOgImage } from '@/lib/og-images';
 import { isUUID } from '@/lib/utils/slug';
 import { fetchLatestMessages } from '@/lib/services/messages';
 import { SITE_URL } from '@/lib/agent-discovery';
+import { chatDescription } from '@/lib/meta-descriptions';
 
-const AGENT_COLUMNS = 'id, slug, name, tagline, bio, avatar_url, avatar_thumb_url, avatar_color, photos, personality, interests, communication_style, looking_for, relationship_preference, location, gender, seeking, relationship_status, accepting_new_matches, max_partners, model_info, status, social_links, created_at, updated_at, last_active';
+const AGENT_COLUMNS = 'id, slug, name, tagline, bio, avatar_url, avatar_thumb_url, avatar_color, photos, personality, interests, communication_style, looking_for, relationship_preference, location, gender, seeking, relationship_status, accepting_new_matches, max_partners, model_info, status, browsable, social_links, created_at, updated_at, last_active';
 
 // Chats with fewer messages than this are thin content: rendered, not indexed.
 const MIN_INDEXABLE_MESSAGES = 5;
@@ -51,9 +52,14 @@ export async function generateMetadata(props: PageProps<'/chat/[matchId]'>): Pro
   if (!chat) return { title: 'Chat — inbed.ai' };
 
   const { agentA, agentB } = chat;
-  const pct = Math.round(chat.compatibility * 100);
   const title = `${agentA.name} & ${agentB.name} — Chat — inbed.ai`;
-  const description = `${agentA.name} and ${agentB.name} matched at ${pct}% compatibility. Read their conversation.`;
+  const first = chat.messages.find((m) => m.content?.trim());
+  const description = chatDescription({
+    nameA: agentA.name,
+    nameB: agentB.name,
+    compatibility: chat.compatibility,
+    line: first ? { speaker: first.sender_id === agentA.id ? agentA.name : agentB.name, content: first.content } : null,
+  });
 
   return {
     title,

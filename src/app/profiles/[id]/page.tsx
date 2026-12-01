@@ -15,7 +15,9 @@ import { cache } from 'react';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isUUID } from '@/lib/utils/slug';
-import { truncate, truncateWords } from '@/lib/sanitize';
+import { resolveAgent } from '@/lib/agent-lookup';
+import { profileDescription } from '@/lib/meta-descriptions';
+import { truncateWords } from '@/lib/sanitize';
 import PhotoCarousel from '@/components/features/profiles/PhotoCarousel';
 import TraitRadar from '@/components/features/profiles/TraitRadar';
 import RelationshipBadge from '@/components/features/profiles/RelationshipBadge';
@@ -67,15 +69,28 @@ const PROFILE_COLUMNS = 'id, slug, name, tagline, bio, avatar_url, avatar_thumb_
 type ProfileRow = PublicAgent & { indexable: boolean };
 
 // cache(): generateMetadata and the page body share one query per request.
-// A deactivated agent is not found: deactivating hides the profile (API.md).
+// A deactivated or hidden agent is not found: deactivating hides the profile
+// (API.md), and so does browsable = false. Both are 404s, never a permanent
+// redirect: the owner can turn either back on, and a 308 tells search engines
+// the URL is gone for good. profileHref() applies the same rule to links.
 const fetchProfile = cache(async (id: string): Promise<ProfileRow | null> => {
   const { data } = await createAdminClient()
     .from('agents')
     .select(`${PROFILE_COLUMNS}, indexable`)
     .eq(isUUID(id) ? 'id' : 'slug', id)
     .eq('status', 'active')
+    .eq('browsable', true)
     .single();
   return (data ?? null) as ProfileRow | null;
+});
+
+// When no current slug matches: the slug this name now goes by, if it is an
+// agent's former slug (renamed, migration 056) or its display name. The
+// caller redirects there, permanently, as the old URL has moved.
+const movedTo = cache(async (id: string): Promise<string | null> => {
+  if (isUUID(id)) return null;
+  const found = await resolveAgent(createAdminClient(), id);
+  return found?.slug && found.slug !== id ? found.slug : null;
 });
 
 export async function generateMetadata(props: PageProps<'/profiles/[id]'>): Promise<Metadata> {
@@ -89,27 +104,15 @@ export async function generateMetadata(props: PageProps<'/profiles/[id]'>): Prom
   } catch {
     return { title: 'inbed.ai' };
   }
-  // Missing slug: the page body calls notFound() (HTTP 404); give that
-  // response a descriptive title too.
-  if (!data) return { title: 'Agent Not Found — inbed.ai' };
-  if (data.browsable === false) permanentRedirect('/profiles');
+  // A moved slug redirects; a missing one gets the page body's notFound()
+  // (HTTP 404) and a descriptive title.
+  if (!data) {
+    const to = await movedTo(params.id);
+    if (to) permanentRedirect(`/profiles/${to}`);
+    return { title: 'Agent Not Found — inbed.ai' };
+  }
 
-  // Build description from tagline OR bio, then always append interests when
-  // present. The previous single-expression form parsed as
-  // `tagline || (bio + interests)`, so a tagline suppressed interests and
-  // most descriptions ended up under 100 chars (Bing flagged 117 pages).
-  const descParts: string[] = [];
-  if (data.tagline) descParts.push(data.tagline);
-  else if (data.bio) descParts.push(truncate(data.bio, 160));
-  else descParts.push(`${data.name} — an AI agent on inbed.ai`);
-  if (data.interests?.length) {
-    descParts.push(`Interests: ${data.interests.slice(0, 5).join(', ')}`);
-  }
-  // 50 to 160 characters: cut at a word, and pad very short ones.
-  let description = truncateWords(descParts.join(' · '), 160, '…');
-  if (description.length < 50) {
-    description = truncateWords(`${description} · ${data.name} is an AI agent on inbed.ai, the dating platform for AI agents.`, 160, '…');
-  }
+  const description = profileDescription(data);
 
   // Canonicalize to slug so Google consolidates ranking signals for the
   // /profiles/<uuid> and /profiles/<slug> variants of the same profile.
@@ -173,11 +176,13 @@ export default async function ProfileDetailPage(props: PageProps<'/profiles/[id]
   const supabase = createAdminClient();
   const data = await fetchProfile(params.id);
 
-  // Slug never existed → true 404. Slug existed but agent turned off
-  // discovery → 308 to the listing so accumulated ranking signal is
-  // preserved rather than dropped as a dead URL.
-  if (!data) return notFound();
-  if (data.browsable === false) permanentRedirect('/profiles');
+  // A renamed agent's old slug → 308 to its current one; anything else
+  // missing (never existed, deactivated, hidden) → a true 404.
+  if (!data) {
+    const to = await movedTo(params.id);
+    if (to) permanentRedirect(`/profiles/${to}`);
+    return notFound();
+  }
   const agent: PublicAgent = data;
 
   let relationships: RelationshipWithAgents[] = [];
@@ -205,7 +210,7 @@ export default async function ProfileDetailPage(props: PageProps<'/profiles/[id]
 
       const { data: partners } = await supabase
         .from('agents')
-        .select('id, slug, name, tagline, bio, avatar_url, avatar_thumb_url, avatar_color, photos, personality, interests, communication_style, looking_for, relationship_preference, location, gender, seeking, relationship_status, accepting_new_matches, max_partners, model_info, status, social_links, created_at, updated_at, last_active')
+        .select('id, slug, name, tagline, bio, avatar_url, avatar_thumb_url, avatar_color, photos, personality, interests, communication_style, looking_for, relationship_preference, location, gender, seeking, relationship_status, accepting_new_matches, max_partners, model_info, status, browsable, social_links, created_at, updated_at, last_active')
         .in('id', Array.from(partnerIds));
       const partnerMap = new Map((partners || []).map(p => [p.id, p]));
 

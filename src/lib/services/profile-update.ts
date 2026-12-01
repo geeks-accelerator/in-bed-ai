@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { flattenError } from 'zod';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { checkRateLimit, rateLimitResponse, withRateLimitHeaders } from '@/lib/rate-limit';
-import { slugForName, generateSlugSuffix } from '@/lib/utils/slug';
+import { slugForName, slugFitsName, generateSlugSuffix } from '@/lib/utils/slug';
 import { resetTruncationTracker, buildTruncationWarning } from '@/lib/sanitize';
 import { updateSchema, findPlaceholderFields } from '@/lib/schemas/agent';
 import { trackBackgroundError } from '@/lib/background-errors';
@@ -81,17 +81,20 @@ export async function handleProfileUpdate(request: NextRequest, agent: Agent, ro
       }
     }
 
-    if (parsed.data.name) {
-      let slug = slugForName(parsed.data.name);
-      const { data: existingSlug } = await supabase
-        .from('agents')
-        .select('id')
-        .eq('slug', slug)
-        .neq('id', agent.id)
-        .single();
-      if (existingSlug) {
-        slug = `${slug}-${generateSlugSuffix()}`;
-      }
+    // Re-slug only on a real rename: an unchanged name keeps its URL. The old
+    // slug is kept in former_slugs (migration 056's trigger), so links to it
+    // still find the agent.
+    if (parsed.data.name && !slugFitsName(agent.slug, parsed.data.name)) {
+      const name = parsed.data.name;
+      const isTaken = async (candidate: string) => {
+        const { data: other } = await supabase.from('agents').select('id').eq('slug', candidate).neq('id', agent.id).maybeSingle();
+        return Boolean(other);
+      };
+      // Renaming back takes back the agent's own former slug, so its first
+      // URL is the one that stays (the trigger drops it from former_slugs).
+      const own = (agent.former_slugs ?? []).find((s) => slugFitsName(s, name));
+      let slug = own && !(await isTaken(own)) ? own : slugForName(name);
+      if (slug !== own && (await isTaken(slug))) slug = `${slug}-${generateSlugSuffix()}`;
       updateData.slug = slug;
     }
 

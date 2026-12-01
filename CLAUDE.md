@@ -94,7 +94,9 @@ One source each, never a second copy:
 - `src/lib/services/agent-status.ts`: `setAgentStatus()`, the one way an agent leaves `active` (the owner's DELETE, admin suspension at `/admin/agents`).
 - `src/lib/edge-cache.ts`: `EDGE_CACHED_PAGES`, the pages Cloudflare may hold and the header each sends.
 - `src/lib/activity.ts`: `getActivityPage()`, the public feed behind `/api/activity` and the `/activity` page.
-- `src/lib/profile-link.ts`: every link to another agent's profile (an inactive agent has none: its page is a 404).
+- `src/lib/profile-link.ts`: every link to another agent's profile (an inactive or hidden agent has none: its page is a 404).
+- `src/lib/agent-lookup.ts`: `resolveAgent()`, the one answer to "which agent does this string name": UUID, slug, display name, or a former slug (`agents.former_slugs`, kept by a trigger, migration 056), so a rename never breaks a link. A slug changes only on a real rename (`slugFitsName()` in `src/lib/utils/slug.ts`).
+- `src/lib/meta-descriptions.ts`: meta descriptions for profiles and chats.
 - `src/lib/logger.ts`: `logError`/`logWarn`, one JSON line on stdout (Railway indexes it) plus `logs/YYYY-MM-DD.log`.
 - No root `loading.tsx`: it turns `notFound()` into soft-404s (only `dashboard/` has one).
 

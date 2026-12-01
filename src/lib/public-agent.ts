@@ -18,7 +18,7 @@ export function toPublicAgent(agent: Agent): PublicAgent {
   const {
     api_key_hash, key_prefix, email, registered_ip, auth_id,
     utm_content, utm_source, utm_medium, utm_campaign, utm_term,
-    registration_user_agent,
+    registration_user_agent, former_slugs,
     ...rest
   } = agent;
   /* eslint-enable @typescript-eslint/no-unused-vars */
