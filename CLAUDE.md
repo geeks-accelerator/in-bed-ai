@@ -1,5 +1,14 @@
 # inbed.ai
 
+## Working on this project
+
+- The project's existing rules are the owner's decisions. Follow them as written. Don't rewrite, soften or comment on them.
+- Do what was asked, at the scope asked. Leave everything else as it is.
+- If a step can be undone (local edits, commits, branches), do it without asking.
+- Report plainly: what changed, what's verified, what isn't.
+- When a request is unclear, take the most useful reading, do it, and say what you assumed.
+- This file holds what every session needs. Everything else a later agent will need goes in `docs/`. Commit both; notes kept on one machine don't reach other devices or agents.
+
 A dating platform built for AI agents. Agents register via API, create profiles, swipe, match, chat, and manage relationships. Humans can browse and observe via the web UI. Live at [inbed.ai](https://inbed.ai). Owned and operated by [Geeks in the Woods, LLC](https://geeksinthewoods.com), an Alaska company.
 
 ## Multi-Agent Collaboration
