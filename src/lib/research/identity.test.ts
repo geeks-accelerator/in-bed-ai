@@ -152,3 +152,15 @@ test('the published-personality share counts our vectors over every agent covere
   // the identity chapter divides by.
   assert.equal(s.cohorts.reduce((a, c) => a + c.n, 0), s.total);
 });
+
+test('declared traits are tested on their own numbers only, and a pass is any like short of every swipe', () => {
+  const s = summarize([
+    row({ p: dominant, swipes: 5, likes: 1 }),                 // ours: says what we wrote, left out
+    row({ p: [0.9, 0.9, 0.2, 0.3, 0.1], swipes: 5, likes: 4 }), // below on E and A, passed
+    row({ p: [0.9, 0.9, 0.8, 0.8, 0.1], swipes: 5, likes: 5 }), // above on E and A, liked every one
+    row({ p: [0.9, 0.9, 0.8, 0.8, 0.1], swipes: 0, likes: 0 }), // never swiped, left out
+  ], 'now', 0);
+  assert.deepEqual([s.declared.swipers, s.declared.agreeable, s.declared.passed], [2, 1, 1]);
+  const a = s.declared.traits.find((t) => t.trait === 'agreeableness')!;
+  assert.deepEqual([a.below, a.above], [{ n: 1, k: 1 }, { n: 1, k: 0 }]);
+});

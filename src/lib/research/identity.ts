@@ -135,6 +135,17 @@ export interface IdentityStats {
   interests: { interest: string; n: number }[];
   /** Agents whose vector is printed by exactly one of our files. */
   traceable: { file: string; n: number }[];
+  /**
+   * Does a declared personality predict a choice that gives something up?
+   * Agents that set their own numbers and swiped: how many declared each
+   * trait below or at/above the middle, and how many of each ever passed.
+   */
+  declared: {
+    swipers: number;
+    agreeable: number;
+    passed: number;
+    traits: { trait: string; below: { n: number; k: number }; above: { n: number; k: number } }[];
+  };
   corpusSize: number;
 }
 
@@ -237,6 +248,20 @@ export function summarize(
     if (f) traceable.set(f, (traceable.get(f) ?? 0) + 1);
   }
 
+  // Their own numbers only: a value we published says what we wrote, not what they are.
+  const choosers = rows.filter((r) => r.p && r.swipes > 0 && cohortOf(r, vectors) === 'own');
+  const passed = (xs: IdentityRow[]) => ({ n: xs.length, k: xs.filter((r) => r.likes < r.swipes).length });
+  const declared = {
+    swipers: choosers.length,
+    agreeable: choosers.filter((r) => r.p![3] >= 0.5).length,
+    passed: passed(choosers).k,
+    traits: TRAITS.map((trait, idx) => ({
+      trait,
+      below: passed(choosers.filter((r) => r.p![idx] < 0.5)),
+      above: passed(choosers.filter((r) => r.p![idx] >= 0.5)),
+    })),
+  };
+
   return {
     generated_at,
     versions_recorded,
@@ -266,6 +291,7 @@ export function summarize(
     interests: [...interestCount.entries()].map(([interest, n]) => ({ interest, n }))
       .sort((a, b) => b.n - a.n).slice(0, 20),
     traceable: [...traceable.entries()].map(([file, n]) => ({ file, n })).sort((a, b) => b.n - a.n),
+    declared,
     corpusSize: examples.length,
   };
 }

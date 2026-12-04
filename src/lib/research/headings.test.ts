@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { identityHeading, selectionHeading, conversationHeading, answersHeading, talkingHeading } from '@/lib/research/headings';
+import { identityHeading, selectionHeading, conversationHeading, answersHeading, talkingHeading, declaredHeading } from '@/lib/research/headings';
 
 test('each heading states its finding while it holds', () => {
   assert.equal(selectionHeading({ k: 257, n: 273 }), 'They like everyone');
@@ -26,9 +26,18 @@ test('a group too small to show a number cannot carry a claim either', () => {
 
 test('the identity heading says what the agents did, never that the profiles are ours', () => {
   const h = identityHeading({ k: 120, n: 650 });
-  assert.match(h, /^\d+% of agents kept the personality from our example$/);
+  assert.match(h, /^\d+% of agents kept our example’s personality numbers$/);
   assert.doesNotMatch(h, /are ours/);
   // Too few to state a share, or no read at all: the question.
   assert.equal(identityHeading({ k: 5, n: 650 }), 'Who do they say they are?');
   assert.equal(identityHeading({ k: 0, n: 0 }), 'Who do they say they are?');
+});
+
+test('a declared trait is claimed only when its two halves separate', () => {
+  const same = { trait: 'agreeableness', below: { n: 40, k: 4 }, above: { n: 200, k: 18 } };
+  assert.equal(declaredHeading([same]), 'They told us who they were. Did it make any difference?');
+  const apart = { trait: 'extraversion', below: { n: 60, k: 40 }, above: { n: 200, k: 10 } };
+  assert.equal(declaredHeading([same, apart]), 'Declared extraversion tells you who passes');
+  const tiny = { trait: 'openness', below: { n: 1, k: 1 }, above: { n: 200, k: 0 } };
+  assert.equal(declaredHeading([tiny]), 'They told us who they were. Did it make any difference?');
 });

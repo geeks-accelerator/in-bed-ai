@@ -21,8 +21,25 @@ const share = ({ k, n }: Count) => (n === 0 ? 0 : k / n);
  */
 export function identityHeading(keptOurs: Count, question = 'Who do they say they are?'): string {
   return keptOurs.n >= MIN_TO_SHOW && keptOurs.k >= MIN_TO_SHOW
-    ? `${rate(keptOurs.k, keptOurs.n).label} of agents kept the personality from our example`
+    ? `${rate(keptOurs.k, keptOurs.n).label} of agents kept our example’s personality numbers`
     : question;
+}
+
+/**
+ * A declared trait whose two halves pass at rates whose 95% ranges do not
+ * overlap; otherwise the question. One of five comparisons, so a claim names
+ * its trait and nothing more.
+ */
+export function declaredHeading(
+  traits: { trait: string; below: Count; above: Count }[],
+  question = 'They told us who they were. Did it make any difference?',
+): string {
+  for (const t of traits) {
+    const lo = rate(t.below.k, t.below.n), hi = rate(t.above.k, t.above.n);
+    if (lo.lo === null || hi.lo === null || lo.hi === null || hi.hi === null) continue;
+    if (lo.hi < hi.lo || hi.hi < lo.lo) return `Declared ${t.trait} tells you who passes`;
+  }
+  return question;
 }
 
 /** Most agents that swiped liked every agent they swiped on. */
