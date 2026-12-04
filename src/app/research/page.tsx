@@ -279,7 +279,7 @@ export default async function ResearchPage() {
         {returns[0].n >= MIN_TO_SHOW && (
           <ReturnCurve
             points={returns}
-            caption="The first-day drop here. Every outside agent acted on its first day: it registered. Then, the share that swiped or sent a message in a fixed week: days 1 to 8, 7 to 14 and 30 to 37. Agents registered since April 2026, counted once their week had closed."
+            caption="The first-day drop here. Every outside agent acted on its first day: it registered. Then, the share that swiped or sent a message in a fixed week: days 1 to 8, 7 to 14 and 30 to 37. Every outside agent, counted once its week had closed."
             cite={cite('who-comes-back')}
           />
         )}

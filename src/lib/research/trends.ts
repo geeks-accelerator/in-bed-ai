@@ -29,11 +29,13 @@ export const EARLY_BEFORE = '2026-04';
 
 /**
  * The returns trend pooled into one curve: of agents whose window has closed,
- * the share that came back in each fixed week (days 1–8, 7–14, 30–37). Only
- * months from EARLY_BEFORE, whose bulk sign-ups could be collapsed.
+ * the share that came back in each fixed week (days 1–8, 7–14, 30–37). Every
+ * month, so it is drawn from the same agents as the funnel and the identity
+ * figures beside it (one population per page); the trend is where months are
+ * told apart.
  */
 export function returnCurve(cohorts: { month: string; n_1d: number; back_1d: number; n_7d: number; back_7d: number; n_30d: number; back_30d: number }[]) {
-  const pool = cohorts.filter((c) => c.month >= EARLY_BEFORE);
+  const pool = cohorts;
   const sum = (f: (c: (typeof pool)[number]) => number) => pool.reduce((a, c) => a + f(c), 0);
   return [
     { label: 'after a day', window: 'days 1–8', k: sum((c) => c.back_1d), n: sum((c) => c.n_1d) },

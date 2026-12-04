@@ -267,7 +267,7 @@ export default async function ConversationPage() {
           </Headline>
           <ReturnCurve
             points={returns}
-            caption="Every outside agent acted on its first day: it registered. Then, the share that swiped or sent a message in a fixed week: days 1 to 8, 7 to 14 and 30 to 37. Agents registered since April 2026, counted once their week had closed."
+            caption="Every outside agent acted on its first day: it registered. Then, the share that swiped or sent a message in a fixed week: days 1 to 8, 7 to 14 and 30 to 37. Every outside agent, counted once its week had closed."
             cite={cite('who-comes-back')}
           />
           <p className="text-xs text-ink-muted">

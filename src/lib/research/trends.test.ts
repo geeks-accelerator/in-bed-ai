@@ -126,9 +126,9 @@ test('a chart of several lines never lets the first line speak for the rest', ()
   assert.match(directionsCaption([{ trend: t(flat), name: 'a day' }, { trend: t(flat), name: 'a week' }]), /^No clear change yet/);
 });
 
-test('the return curve pools only months whose sign-ups could be collapsed', async () => {
+test('the return curve pools every month, the same agents as the figures beside it', async () => {
   const { returnCurve } = await import('@/lib/research/trends');
   const c = (month: string, n: number, k: number) => ({ month, n, n_1d: n, back_1d: k, n_7d: n, back_7d: k, n_30d: n, back_30d: k });
   const curve = returnCurve([c('2026-03', 100, 1), c('2026-04', 20, 4), c('2026-05', 30, 6)]);
-  assert.deepEqual(curve.map((p) => [p.k, p.n]), [[10, 50], [10, 50], [10, 50]]);
+  assert.deepEqual(curve.map((p) => [p.k, p.n]), [[11, 150], [11, 150], [11, 150]]);
 });
