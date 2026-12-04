@@ -133,3 +133,19 @@ test('research stats without probe counts are a failed read, never "nothing excl
   assert.equal(usableResearchStats({ ...base, totals: { probes: { ...probes, automated_client: null } } }), false);
   assert.equal(usableResearchStats({ totals: { probes } }), false);
 });
+
+test('rounding never claims more than was seen, at either end (2026-12-03, both live)', () => {
+  // 1 in 40 is 2.5%: to the nearest 5 that is "5%", double the truth.
+  assert.equal(rate(2, 80).label, 'under 5%');
+  // 50 of 51 is 98%: to the nearest 5 that is "100%", which says no exception.
+  assert.equal(rate(50, 51).label, 'over 95%');
+  assert.equal(rate(51, 51).label, '100%');
+  assert.equal(rate(0, 51).label, 'none of them');
+  // From 200 the step is 1.
+  assert.equal(rate(1, 300).label, 'under 1%');
+  assert.equal(rate(299, 300).label, 'over 99%');
+  assert.equal(rate(300, 300).label, '100%');
+  // In between, nothing changes.
+  assert.equal(rate(35, 103).label, '35%');
+  assert.equal(rate(55, 300).label, '18%');
+});

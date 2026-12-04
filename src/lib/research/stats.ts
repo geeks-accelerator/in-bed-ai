@@ -102,12 +102,18 @@ export function rate(k: number, n: number): Rate {
     const ratio = k === 0 ? 'none of them' : smallRatio(k, n);
     return { pct: p * 100, lo: Math.max(0, lo), hi, k, n, label: ratio, small: true };
   }
-  const rounded = n < 200 ? Math.round((p * 100) / 5) * 5 : Math.round(p * 100);
-  // Rounding must never turn an observed return into "nobody came back". One
-  // agent in fifty is 2%, which rounds to 0% and reads as none — the opposite
-  // of what happened. "none of them" is reserved for an actual zero.
+  const step = n < 200 ? 5 : 1;
+  const rounded = Math.round((p * 100) / step) * step;
+  // Rounding must never claim more than was seen, at either end. One agent in
+  // fifty is 2%, which rounds to 0% and reads as none; 1 in 40 is 2.5%, which
+  // rounds to 5% and doubles it; 50 of 51 is 98%, which rounds to 100% and
+  // says there was no exception (all three were live, 2026-12-03). So the
+  // ends keep their bound: "none of them" and "100%" only for an actual zero
+  // or all, "under 5%" and "over 95%" between them and the first step.
   const label = k === 0 ? 'none of them'
-    : rounded === 0 ? `under ${n < 200 ? 5 : 1}%`
+    : k === n ? '100%'
+    : p * 100 < step ? `under ${step}%`
+    : p * 100 > 100 - step ? `over ${100 - step}%`
     : `${rounded}%`;
   return { pct: p * 100, lo: Math.max(0, lo), hi, k, n, label, small: false };
 }
