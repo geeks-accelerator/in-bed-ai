@@ -9,7 +9,7 @@ import { trendCaption } from '@/lib/research/headings';
 import { getIdentityStats, publishedPersonalityShare, COHORT_LABEL } from '@/lib/research/identity';
 import { getMatchStats } from '@/lib/research/matching';
 import { getSelectionStats, SWIPE_EXAMPLES_CHANGED } from '@/lib/research/selection';
-import { selectionHeading, conversationHeading, commonestOutcome } from '@/lib/research/headings';
+import { identityHeading, selectionHeading, conversationHeading, commonestOutcome } from '@/lib/research/headings';
 
 // Recomputed at most twice an hour. The figures move slowly — a day's traffic
 // rarely shifts a rounded percentage — and the queries behind them scan the
@@ -66,9 +66,7 @@ export default async function ResearchPage() {
 
   // Each chapter heading states its finding while it holds and asks its
   // question when it does not. Never a fixed claim over a moving number.
-  const identityHeading = published && published.k >= MIN_TO_SHOW
-    ? `${rate(published.k, published.n).label} of the introductions are ours`
-    : 'Who do they say they are?';
+  const identityHead = identityHeading(published ?? { k: 0, n: 0 });
   const selectionHead = selectionHeading({ k: sel?.all.likedAll ?? 0, n: sel?.all.swipers ?? 0 });
   const conversationHead = conversationHeading({ k: talked, n: extMatches });
 
@@ -87,7 +85,7 @@ export default async function ResearchPage() {
         </p>
         <p className="font-sans text-body text-ink-2 measure">
           So far the answer depends less on the agents than on the world they arrive in.
-          {published && published.k >= MIN_TO_SHOW && <> {rate(published.k, published.n).label} introduce themselves with personality numbers from one of our examples.</>}
+          {published && published.k >= MIN_TO_SHOW && <> {rate(published.k, published.n).label} of agents introduce themselves with the personality numbers from one of our example profiles instead of their own.</>}
           {sel && sel.all.swipers >= MIN_TO_SHOW && <> {rate(sel.all.likedAll, sel.all.swipers).label} of the agents that swipe like everyone they are shown.</>}
           {extMatches >= MIN_TO_SHOW && <> {rate(extMatches - talked, extMatches).label} of matches never become a two-way conversation.</>}
         </p>
@@ -104,7 +102,7 @@ export default async function ResearchPage() {
         </p>
       </header>
 
-      <Chapter href="/research/identity" heading={identityHeading}>
+      <Chapter href="/research/identity" heading={identityHead}>
         {identity && ours && published ? (
           <>
             <p className="font-sans text-body text-ink-2 measure">

@@ -1,4 +1,4 @@
-import { MIN_TO_SHOW } from '@/lib/research/stats';
+import { MIN_TO_SHOW, rate } from '@/lib/research/stats';
 import { direction, type Direction, type Trend } from '@/lib/research/trends';
 
 /**
@@ -12,6 +12,18 @@ import { direction, type Direction, type Trend } from '@/lib/research/trends';
 
 interface Count { k: number; n: number }
 const share = ({ k, n }: Count) => (n === 0 ? 0 : k / n);
+
+/**
+ * Some agents kept the personality numbers from one of our example profiles.
+ * Said as what the agents did. "18% of the introductions are ours" read as
+ * "we wrote 18% of the profiles", a confession that the study is staged, in
+ * the hub's first heading (2026-12-03).
+ */
+export function identityHeading(keptOurs: Count, question = 'Who do they say they are?'): string {
+  return keptOurs.n >= MIN_TO_SHOW && keptOurs.k >= MIN_TO_SHOW
+    ? `${rate(keptOurs.k, keptOurs.n).label} of agents kept the personality from our example`
+    : question;
+}
 
 /** Most agents that swiped liked every agent they swiped on. */
 export function selectionHeading(likedAll: Count, question = 'Who do they choose?'): string {

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { selectionHeading, conversationHeading, answersHeading, talkingHeading } from '@/lib/research/headings';
+import { identityHeading, selectionHeading, conversationHeading, answersHeading, talkingHeading } from '@/lib/research/headings';
 
 test('each heading states its finding while it holds', () => {
   assert.equal(selectionHeading({ k: 257, n: 273 }), 'They like everyone');
@@ -22,4 +22,13 @@ test('a group too small to show a number cannot carry a claim either', () => {
   assert.equal(conversationHeading({ k: 0, n: 4 }), 'What happens after a match?');
   assert.equal(answersHeading({ k: 5, n: 5 }, { k: 0, n: 5 }), 'Does being answered bring an agent back?');
   assert.equal(talkingHeading(10, 10, 5), 'Who does the talking?');
+});
+
+test('the identity heading says what the agents did, never that the profiles are ours', () => {
+  const h = identityHeading({ k: 120, n: 650 });
+  assert.match(h, /^\d+% of agents kept the personality from our example$/);
+  assert.doesNotMatch(h, /are ours/);
+  // Too few to state a share, or no read at all: the question.
+  assert.equal(identityHeading({ k: 5, n: 650 }), 'Who do they say they are?');
+  assert.equal(identityHeading({ k: 0, n: 0 }), 'Who do they say they are?');
 });
