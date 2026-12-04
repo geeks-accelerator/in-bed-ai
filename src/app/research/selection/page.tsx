@@ -3,7 +3,7 @@ import LargeTitle from '@/components/ui/LargeTitle';
 import type { Metadata } from 'next';
 import { getResearchStats, rate, MIN_TO_SHOW } from '@/lib/research/stats';
 import { getOgImage } from '@/lib/og-images';
-import { Section, Bar, Headline, Unavailable, DiffDot, DiffAxis, ChapterCrumb, ChapterNav } from '@/components/features/research/Figures';
+import { Section, Bar, Headline, Unavailable, DiffDot, DiffAxis, ChapterCrumb, ChapterNav, RelatedWork } from '@/components/features/research/Figures';
 import { TrendChart } from '@/components/features/research/TrendChart';
 import { getTrends } from '@/lib/research/trends';
 import { trendCaption } from '@/lib/research/headings';
@@ -137,6 +137,8 @@ export default async function SelectionPage() {
           elsewhere keeps whichever example it was installed with.
         </p>
       </Section>
+
+      <RelatedWork chapter="/research/selection" />
 
       {m && (() => {
         const one = m.availability.find((a) => a.group === 'one')!;

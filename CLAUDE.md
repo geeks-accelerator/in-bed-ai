@@ -281,6 +281,9 @@ new research page is a new entry in `CHAPTERS`, not a new hand-wired path.
   `RESEARCH_STALE_MS` (an hour), so no page waits on an RPC. Past that a request waits, and a
   failure renders as "could not be read": an outage is never hidden behind an older read. A
   failed read is never cached. Never call a research RPC around it.
+- **Each chapter is read beside published work** (`RELATED_WORK` in `src/lib/research/related-work.ts`,
+  drawn by `RelatedWork`): a `found` line states only what that work's abstract states, and a `here` line
+  says how this platform differs without one of our figures (a test fails on a digit). No new page for it.
 - **The home page section fails closed:** no figures, no section. The explanation lives on /research.
 - **Findings are shown as trends** (`src/lib/research/trends.ts`, drawn by `TrendChart`): month by month,
   built from the rows the pages already read through the same pure summaries (`summarize`,

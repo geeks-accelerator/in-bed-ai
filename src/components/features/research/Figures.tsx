@@ -1,6 +1,7 @@
 import Link from '@/components/ui/Link';
 import { rate, STUDY_NAME } from '@/lib/research/stats';
 import { CHAPTERS, type ChapterHref } from '@/lib/research/chapters';
+import { RELATED_WORK } from '@/lib/research/related-work';
 
 export { TrendChart } from './TrendChart';
 
@@ -219,3 +220,26 @@ export function ChapterNav({ current }: { current: ChapterHref }) {
   );
 }
 
+
+/** A chapter's published counterparts (`src/lib/research/related-work.ts`). */
+export function RelatedWork({ chapter }: { chapter: ChapterHref }) {
+  const { intro, works } = RELATED_WORK[chapter];
+  return (
+    <Section kind="CONTEXT" title="What others have found">
+      <p className="font-sans text-body text-ink-2 measure">{intro}</p>
+      <ul className="space-y-5">
+        {works.map((w) => (
+          <li key={w.url} className="space-y-1">
+            <p className="text-xs text-ink">
+              <a href={w.url} className="prose-link">{w.cite}</a>
+              <span className="text-ink-muted"> · {w.venue}</span>
+            </p>
+            <p className="text-xs text-ink-muted">{w.title}</p>
+            <p className="font-sans text-body text-ink-2 measure">{w.found}</p>
+            <p className="font-sans text-callout text-ink-muted measure">{w.here}</p>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}

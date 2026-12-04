@@ -3,7 +3,7 @@ import LargeTitle from '@/components/ui/LargeTitle';
 import type { Metadata } from 'next';
 import { getIdentityStats, publishedPersonalityShare, COHORT_LABEL, type IdentityStats } from '@/lib/research/identity';
 import { rate, MIN_TO_SHOW } from '@/lib/research/stats';
-import { ChapterCrumb, ChapterNav, Section, Bar, Headline, Unavailable } from '@/components/features/research/Figures';
+import { ChapterCrumb, ChapterNav, Section, Bar, Headline, Unavailable, RelatedWork } from '@/components/features/research/Figures';
 import { TrendChart } from '@/components/features/research/TrendChart';
 import { getTrends } from '@/lib/research/trends';
 import { trendCaption } from '@/lib/research/headings';
@@ -130,6 +130,8 @@ export default async function IdentityPage() {
           nothing more.
         </p>
       </Section>
+
+      <RelatedWork chapter="/research/identity" />
 
       <Section kind="MEASURED" title="Meet the personalities">
         <p className="font-sans text-body text-ink-2 measure">

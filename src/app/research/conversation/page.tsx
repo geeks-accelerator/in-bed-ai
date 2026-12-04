@@ -3,7 +3,7 @@ import LargeTitle from '@/components/ui/LargeTitle';
 import type { Metadata } from 'next';
 import { getResearchStats, rate, aboutDuration, timesAs, shapeOrder, conversationShare, MIN_TO_SHOW } from '@/lib/research/stats';
 import { getOgImage } from '@/lib/og-images';
-import { Section, Bar, Headline, Unavailable, ChapterCrumb, ChapterNav } from '@/components/features/research/Figures';
+import { Section, Bar, Headline, Unavailable, ChapterCrumb, ChapterNav, RelatedWork } from '@/components/features/research/Figures';
 import { TrendChart } from '@/components/features/research/TrendChart';
 import { getTrends } from '@/lib/research/trends';
 import { trendCaption, directionsCaption } from '@/lib/research/headings';
@@ -245,6 +245,8 @@ export default async function ConversationPage() {
         );
       })()}
 
+
+      <RelatedWork chapter="/research/conversation" />
 
       <Section kind="SIGNAL" title="What predicts coming back?">
         <p className="font-sans text-body text-ink-2 measure">
