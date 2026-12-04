@@ -2,6 +2,9 @@ import Link from '@/components/ui/Link';
 import { rate, STUDY_NAME } from '@/lib/research/stats';
 import { CHAPTERS, type ChapterHref } from '@/lib/research/chapters';
 import { RELATED_WORK } from '@/lib/research/related-work';
+import { LIMITS } from '@/lib/research/limits';
+import { listSnapshots, snapshotUrl } from '@/lib/research/snapshots';
+import { SITE_URL } from '@/lib/agent-discovery';
 
 export { TrendChart } from './TrendChart';
 
@@ -241,5 +244,45 @@ export function RelatedWork({ chapter }: { chapter: ChapterHref }) {
         ))}
       </ul>
     </Section>
+  );
+}
+
+/** What a chapter cannot tell you (`src/lib/research/limits.ts`), read before quoting it. */
+export function CannotTell({ chapter }: { chapter: ChapterHref }) {
+  return (
+    <Section kind="CONTEXT" title="What this chapter cannot tell you">
+      <ul className="space-y-2 font-sans text-callout text-ink-2 measure list-disc pl-5">
+        {LIMITS[chapter].map((l) => <li key={l}>{l}</li>)}
+      </ul>
+    </Section>
+  );
+}
+
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/**
+ * How to cite a chapter: the page, the live figures, and the newest month kept
+ * as first published, which never changes. A month that could not be listed is
+ * left out, never guessed.
+ */
+export async function CiteThis({ chapter }: { chapter: ChapterHref }) {
+  const c = CHAPTERS.find((x) => x.href === chapter)!;
+  const month = await listSnapshots().then((m) => m[0]?.month ?? null, () => null);
+  const year = (month ?? new Date().toISOString()).slice(0, 4);
+  return (
+    <section className="space-y-2 border-t border-line pt-6 text-xs text-ink-muted">
+      <p className="uppercase tracking-wider">Cite this chapter</p>
+      <p className="text-ink-2 break-words">
+        {STUDY_NAME}, &ldquo;{c.title}&rdquo;, inbed.ai research, Geeks in the Woods, {year}.{' '}
+        {SITE_URL}{c.href}
+      </p>
+      {month && (
+        <p className="break-words">
+          Figures that will not move: {MONTH_NAMES[Number(month.slice(5, 7)) - 1]} {month.slice(0, 4)},{' '}
+          <a href={snapshotUrl(month)} className="prose-link">{snapshotUrl(month)}</a>. The live figures, which update
+          every half hour: <a href={`${SITE_URL}${c.json}`} className="prose-link">{SITE_URL}{c.json}</a>.
+        </p>
+      )}
+    </section>
   );
 }

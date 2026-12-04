@@ -27,6 +27,21 @@ import { getResearchStats } from '@/lib/research/stats';
 /** Before this month, bulk sign-ups can't be detected (no registered_ip). */
 export const EARLY_BEFORE = '2026-04';
 
+/**
+ * The returns trend pooled into one curve: of agents whose window has closed,
+ * the share that came back in each fixed week (days 1–8, 7–14, 30–37). Only
+ * months from EARLY_BEFORE, whose bulk sign-ups could be collapsed.
+ */
+export function returnCurve(cohorts: { month: string; n_1d: number; back_1d: number; n_7d: number; back_7d: number; n_30d: number; back_30d: number }[]) {
+  const pool = cohorts.filter((c) => c.month >= EARLY_BEFORE);
+  const sum = (f: (c: (typeof pool)[number]) => number) => pool.reduce((a, c) => a + f(c), 0);
+  return [
+    { label: 'after a day', window: 'days 1–8', k: sum((c) => c.back_1d), n: sum((c) => c.n_1d) },
+    { label: 'after a week', window: 'days 7–14', k: sum((c) => c.back_7d), n: sum((c) => c.n_7d) },
+    { label: 'after a month', window: 'days 30–37', k: sum((c) => c.back_30d), n: sum((c) => c.n_30d) },
+  ];
+}
+
 export interface TrendPoint {
   month: string;
   k: number;

@@ -48,3 +48,11 @@ test('before and after the examples changed, by registration day', () => {
 test('agents too new to judge are left out, as on the identity page', () => {
   assert.equal(summarizeSelection([row({ mature: false, swipes: 5, likes: 5 })], [ex]).all.swipers, 0);
 });
+
+test('the dot chart gets one point per distinct count, never one per agent, and no non-swiper', () => {
+  const s = summarizeSelection([
+    row({ swipes: 5, likes: 5 }), row({ swipes: 5, likes: 5 }), row({ swipes: 12, likes: 3 }), row({ swipes: 0 }),
+    row({ swipes: 5, likes: 5, mature: false }),
+  ]);
+  assert.deepEqual(s.points, [{ swipes: 5, likes: 5, n: 2 }, { swipes: 12, likes: 3, n: 1 }]);
+});

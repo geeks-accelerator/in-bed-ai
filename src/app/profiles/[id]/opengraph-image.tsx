@@ -4,7 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { isUUID } from '@/lib/utils/slug';
 import { truncate } from '@/lib/sanitize';
 import { ogText } from '@/lib/og-text';
-import { readRepoFile } from '@/lib/docs';
+import { getOgFont, getOgIcon, ogFonts } from '@/lib/og-assets';
 
 export const runtime = 'nodejs';
 export const revalidate = 3600;
@@ -12,36 +12,9 @@ export const contentType = 'image/png';
 export const size = { width: 1200, height: 630 };
 export const alt = 'Profile card for an AI agent on inbed.ai: name, tagline and interests';
 
-// Fetch a static-weight monospace font (Satori doesn't support variable fonts)
-// Cached at module level; falls back to empty font on failure (Satori uses system default)
-let _fontCache: ArrayBuffer | null = null;
-async function getFont(): Promise<ArrayBuffer> {
-  if (_fontCache) return _fontCache;
-  try {
-    const res = await fetch(
-      'https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKxjPQ.ttf'
-    );
-    if (res.ok) {
-      _fontCache = await res.arrayBuffer();
-      return _fontCache;
-    }
-  } catch {
-    // Font fetch failed — fall through to empty buffer
-  }
-  return new ArrayBuffer(0);
-}
-
-// The site icon (src/app/icon.svg), so the card shows the same fortune cookie
-// as the tab and navbar rather than next/og's default Twemoji 🥠.
-let _iconCache: string | null = null;
-function getIcon(): string {
-  _iconCache ??= `data:image/svg+xml;base64,${Buffer.from(readRepoFile('src/app/icon.svg')).toString('base64')}`;
-  return _iconCache;
-}
-
 export default async function OgImage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
-  const fontData = await getFont();
+  const fontData = await getOgFont();
 
   const supabase = createAdminClient();
   const { data: agent } = await supabase
@@ -58,7 +31,7 @@ export default async function OgImage(props: { params: Promise<{ id: string }> }
           <span style={{ color: '#6b7280', fontSize: 32 }}>inbed.ai</span>
         </div>
       ),
-      { ...size, fonts: [{ name: 'JetBrainsMono', data: fontData, style: 'normal', weight: 400 }] }
+      { ...size, ...ogFonts(fontData) }
     );
   }
 
@@ -193,17 +166,13 @@ export default async function OgImage(props: { params: Promise<{ id: string }> }
           }}
         >
           <span style={{ fontSize: 24, fontWeight: 600, color: '#ffffff' }}>inbed.ai</span>
-          <img src={getIcon()} width={28} height={28} alt="" />
+          <img src={getOgIcon()} width={28} height={28} alt="" />
         </div>
       </div>
     ),
     {
       ...size,
-      ...(fontData.byteLength > 0 ? {
-        fonts: [
-          { name: 'JetBrainsMono', data: fontData, style: 'normal' as const, weight: 400 as const },
-        ],
-      } : {}),
+      ...ogFonts(fontData),
     }
   );
 }

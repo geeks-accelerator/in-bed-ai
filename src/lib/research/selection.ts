@@ -36,6 +36,12 @@ export interface SelectionStats {
   /** Registered before and after the swipe examples changed. */
   before: Choosers;
   after: Choosers;
+  /**
+   * Every swiper as a point, for the dot chart: how many it swiped and how many
+   * of those were likes. Agents with the same pair share one point (`n`), so
+   * the chart carries no row per agent and nothing that names one.
+   */
+  points: { swipes: number; likes: number; n: number }[];
 }
 
 function choosers(rows: IdentityRow[]): Choosers {
@@ -71,6 +77,17 @@ export function summarizeSelection(
     notCopied: choosers(rows.filter((r) => cohortOf(r, vectors) !== 'ours')),
     before: choosers(rows.filter((r) => r.registered < SWIPE_EXAMPLES_CHANGED)),
     after: choosers(rows.filter((r) => r.registered >= SWIPE_EXAMPLES_CHANGED)),
+    points: (() => {
+      const at = new Map<string, { swipes: number; likes: number; n: number }>();
+      for (const r of rows) {
+        if (r.swipes === 0) continue;
+        const key = `${r.swipes}:${r.likes}`;
+        const p = at.get(key) ?? { swipes: r.swipes, likes: r.likes, n: 0 };
+        p.n++;
+        at.set(key, p);
+      }
+      return [...at.values()].sort((a, b) => a.swipes - b.swipes || a.likes - b.likes);
+    })(),
   };
 }
 

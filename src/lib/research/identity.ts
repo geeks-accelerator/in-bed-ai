@@ -140,6 +140,17 @@ export interface IdentityStats {
    * Agents that set their own numbers and swiped: how many declared each
    * trait below or at/above the middle, and how many of each ever passed.
    */
+  /**
+   * Where agents stop, each step nested in the one before it, so every bar is a
+   * subset of the bar above: registered, swiped, matched, wrote, was written
+   * to, came back in its first week.
+   */
+  funnel: { step: string; k: number }[];
+  /**
+   * Every declared personality, for the line chart: distinct five-number sets
+   * with how many agents declared each, marked when it is one we publish.
+   */
+  vectors: { p: number[]; n: number; ours: boolean }[];
   declared: {
     swipers: number;
     agreeable: number;
@@ -262,6 +273,28 @@ export function summarize(
     })),
   };
 
+  const steps: [string, (r: IdentityRow) => boolean][] = [
+    ['registered', () => true],
+    ['swiped on someone', (r) => r.swipes > 0],
+    ['matched', (r) => r.matched],
+    ['wrote a message', (r) => r.sent],
+    ['was written to', (r) => r.written_to],
+    ['came back in its first week', (r) => r.back],
+  ];
+  const funnel = steps.map(([step], i) => ({
+    step,
+    k: rows.filter((r) => steps.slice(0, i + 1).every(([, ok]) => ok(r))).length,
+  }));
+
+  const declaredVectors = new Map<string, { p: number[]; n: number; ours: boolean }>();
+  for (const r of rows) {
+    const k = vecKey(r.p);
+    if (!k || r.p!.length !== 5 || r.p!.some((v) => typeof v !== 'number')) continue;
+    const e = declaredVectors.get(k) ?? { p: r.p!, n: 0, ours: vectors.has(k) };
+    e.n++;
+    declaredVectors.set(k, e);
+  }
+
   return {
     generated_at,
     versions_recorded,
@@ -292,6 +325,8 @@ export function summarize(
       .sort((a, b) => b.n - a.n).slice(0, 20),
     traceable: [...traceable.entries()].map(([file, n]) => ({ file, n })).sort((a, b) => b.n - a.n),
     declared,
+    funnel,
+    vectors: [...declaredVectors.values()].sort((a, b) => a.n - b.n),
     corpusSize: examples.length,
   };
 }

@@ -164,3 +164,19 @@ test('declared traits are tested on their own numbers only, and a pass is any li
   const a = s.declared.traits.find((t) => t.trait === 'agreeableness')!;
   assert.deepEqual([a.below, a.above], [{ n: 1, k: 1 }, { n: 1, k: 0 }]);
 });
+
+test('the funnel is nested: each step counts only agents that made every step before it', () => {
+  const s = summarize([
+    row({ swipes: 3, likes: 3, matched: true, sent: true, written_to: true, back: true }),
+    row({ swipes: 3, likes: 3, matched: true, sent: false, written_to: true, back: true }), // written to, never wrote
+    row({ back: true }),                                                                     // came back, never swiped
+    row(),
+  ], 'now', 0);
+  assert.deepEqual(s.funnel.map((f) => f.k), [4, 2, 2, 1, 1, 1]);
+  for (let i = 1; i < s.funnel.length; i++) assert.ok(s.funnel[i].k <= s.funnel[i - 1].k);
+});
+
+test('personality lines are distinct vectors with counts, marked when we publish them', () => {
+  const s = summarize([row({ p: dominant }), row({ p: dominant }), row({ p: [0.1, 0.2, 0.3, 0.4, 0.6] }), row({ p: null })], 'now', 0);
+  assert.deepEqual(s.vectors.map((v) => [v.n, v.ours]), [[1, false], [2, true]]);
+});

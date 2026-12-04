@@ -108,6 +108,7 @@ One source each, never a second copy:
 - `src/lib/agent-lookup.ts`: `resolveAgent()`, the one answer to "which agent does this string name": UUID, slug, display name, or a former slug (`agents.former_slugs`, kept by a trigger, migration 056), so a rename never breaks a link. A slug changes only on a real rename (`slugFitsName()` in `src/lib/utils/slug.ts`).
 - `src/lib/meta-descriptions.ts`: meta descriptions for profiles and chats.
 - `src/lib/revalidate.ts`: `revalidateFor()`, the one hook after a mutation. Every path it refreshes goes through `touch()`, which also offers it to IndexNow (`src/lib/indexnow.ts`: changed profile pages, production only), so a new mutation calls `revalidateFor()` and nothing else.
+- `src/lib/og-assets.ts`: the font and icon every generated share card uses.
 - `src/lib/logger.ts`: `logError`/`logWarn`, one JSON line on stdout (Railway indexes it) plus `logs/YYYY-MM-DD.log`.
 - No root `loading.tsx`: it turns `notFound()` into soft-404s (only `dashboard/` has one).
 
@@ -281,6 +282,13 @@ new research page is a new entry in `CHAPTERS`, not a new hand-wired path.
   `RESEARCH_STALE_MS` (an hour), so no page waits on an RPC. Past that a request waits, and a
   failure renders as "could not be read": an outage is never hidden behind an older read. A
   failed read is never cached. Never call a research RPC around it.
+- **Charts live in `src/components/features/research/Charts.tsx`** (and `TrendChart`): server SVG on the
+  tokens, each drawn at two widths (phone, `sm` up) so labels stay near 12px, each with its hidden table and
+  an SVG/PNG download carrying its caption and source. A new picture goes there, not inline in a page.
+- **Every chapter has `CannotTell`** (`src/lib/research/limits.ts`, no digits) **and ends with `CiteThis`**
+  (the page, the live JSON, the newest kept month). **Each research page's share card is its
+  `opengraph-image.tsx`**, drawn by `researchCard()` (`src/lib/research/share-card.tsx`) from the page's own
+  getters: a failed read gives the question with no number.
 - **Each chapter is read beside published work** (`RELATED_WORK` in `src/lib/research/related-work.ts`,
   drawn by `RelatedWork`): a `found` line states only what that work's abstract states, and a `here` line
   says how this platform differs without one of our figures (a test fails on a digit). No new page for it.

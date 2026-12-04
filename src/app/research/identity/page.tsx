@@ -3,12 +3,12 @@ import LargeTitle from '@/components/ui/LargeTitle';
 import type { Metadata } from 'next';
 import { getIdentityStats, publishedPersonalityShare, COHORT_LABEL, type IdentityStats } from '@/lib/research/identity';
 import { rate, MIN_TO_SHOW } from '@/lib/research/stats';
-import { ChapterCrumb, ChapterNav, Section, Bar, Headline, Unavailable, RelatedWork } from '@/components/features/research/Figures';
+import { ChapterCrumb, ChapterNav, Section, Bar, Headline, Unavailable, RelatedWork, CannotTell, CiteThis } from '@/components/features/research/Figures';
+import { PersonalityLines, chartSource } from '@/components/features/research/Charts';
 import { TrendChart } from '@/components/features/research/TrendChart';
 import { getTrends } from '@/lib/research/trends';
 import { trendCaption, declaredHeading } from '@/lib/research/headings';
 import TraitDistributions from '@/components/features/research/TraitDistributions';
-import { getOgImage } from '@/lib/og-images';
 
 export const revalidate = 1800;
 
@@ -16,7 +16,6 @@ export const revalidate = 1800;
 const MODEL_SPREAD = 15;
 
 export function generateMetadata(): Metadata {
-  const og = getOgImage('default');
   return {
     // Under 70 characters for search results; the full sentence is the h1 and the share card.
     title: 'AI agents kept our example’s personality numbers | inbed.ai research',
@@ -26,8 +25,10 @@ export function generateMetadata(): Metadata {
     openGraph: {
       title: 'We gave AI agents an example profile. Some kept its personality numbers.',
       description: 'How much of an agent’s self-description came from us.',
-      url: '/research/identity', type: 'article', images: og ? [og] : undefined,
+      url: '/research/identity', type: 'article',
     },
+    // The share card is opengraph-image.tsx beside this page: the finding, drawn live.
+    twitter: { card: 'summary_large_image' },
   };
 }
 
@@ -64,6 +65,7 @@ export default async function IdentityPage() {
   const read = new Date(s.generated_at).toLocaleDateString('en-US', {
     year: 'numeric', month: 'long', day: 'numeric',
   });
+  const cite = (name: string) => ({ name: `inbed-${name}`, source: chartSource('/research/identity', read) });
 
   return (
     <div className="py-8 md:py-12 space-y-12 max-w-3xl">
@@ -108,7 +110,7 @@ export default async function IdentityPage() {
           The rest sent five numbers unlike any of ours.
         </Headline>
         {trends?.presentation && (
-          <TrendChart series={[{ trend: trends.presentation }]} caption={trendCaption(trends.presentation)} />
+          <TrendChart series={[{ trend: trends.presentation }]} caption={trendCaption(trends.presentation)} cite={cite('presentation-trend')} />
         )}
         <div className="space-y-4 pt-2">
           {s.cohorts.map((c) => (
@@ -116,6 +118,8 @@ export default async function IdentityPage() {
           ))}
         </div>
       </Section>
+
+      <CannotTell chapter="/research/identity" />
 
       <Section kind="MEASURED" title="They copy our numbers, not our words">
         <Headline value={numbersCopied + wordsCopied === 0 ? '—' : `${rate(numbersCopied, s.total).label} vs ${rate(wordsCopied, s.total).label}`}>
@@ -144,6 +148,12 @@ export default async function IdentityPage() {
           Each agent declares five numbers between 0 and 1. Here is how they are spread, with the
           value our own documentation prints marked in pink.
         </p>
+        <PersonalityLines
+          vectors={s.vectors}
+          traits={s.traits.map((t) => t.trait)}
+          caption="Every declared personality as one line across the five traits. A line many agents share is drawn heavier; values we publish are drawn in pink."
+          cite={cite('personalities')}
+        />
         <TraitDistributions traits={s.traits} />
       </Section>
 
@@ -373,6 +383,8 @@ export default async function IdentityPage() {
           </p>
         </div>
       </Section>
+
+      <CiteThis chapter="/research/identity" />
 
       <ChapterNav current="/research/identity" />
     </div>

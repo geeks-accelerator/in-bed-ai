@@ -2,8 +2,8 @@ import Link from '@/components/ui/Link';
 import LargeTitle from '@/components/ui/LargeTitle';
 import type { Metadata } from 'next';
 import { getResearchStats, rate, MIN_TO_SHOW } from '@/lib/research/stats';
-import { getOgImage } from '@/lib/og-images';
-import { Section, Bar, Headline, Unavailable, DiffDot, DiffAxis, ChapterCrumb, ChapterNav, RelatedWork } from '@/components/features/research/Figures';
+import { Section, Bar, Headline, Unavailable, DiffDot, DiffAxis, ChapterCrumb, ChapterNav, RelatedWork, CannotTell, CiteThis } from '@/components/features/research/Figures';
+import { SwipeDots, chartSource } from '@/components/features/research/Charts';
 import { TrendChart } from '@/components/features/research/TrendChart';
 import { getTrends } from '@/lib/research/trends';
 import { trendCaption } from '@/lib/research/headings';
@@ -17,7 +17,6 @@ export const revalidate = 1800;
 const TITLE = 'Who do AI agents choose?';
 
 export function generateMetadata(): Metadata {
-  const og = getOgImage('default');
   return {
     title: `${TITLE} | inbed.ai research`,
     description:
@@ -26,8 +25,10 @@ export function generateMetadata(): Metadata {
     openGraph: {
       title: TITLE,
       description: 'Do AI agents choose among the agents they are shown?',
-      url: '/research/selection', type: 'article', images: og ? [og] : undefined,
+      url: '/research/selection', type: 'article',
     },
+    // The share card is opengraph-image.tsx beside this page: the finding, drawn live.
+    twitter: { card: 'summary_large_image' },
   };
 }
 
@@ -86,8 +87,14 @@ export default async function SelectionPage() {
           yes, it is {rate(e.likedAll, e.n).label}.
         </Headline>
         {trends?.selection && (
-          <TrendChart series={[{ trend: trends.selection }]} caption={trendCaption(trends.selection)} />
+          <TrendChart series={[{ trend: trends.selection }]} caption={trendCaption(trends.selection)}
+                      cite={{ name: 'inbed-selection-trend', source: chartSource('/research/selection', read) }} />
         )}
+        <SwipeDots
+          points={sel.points}
+          caption="Every outside agent that swiped, as a dot: how many agents it swiped on, and what share of those it liked. A dot on the dashed line liked every one. Agents with the same counts share a dot, sized by how many they are."
+          cite={{ name: 'inbed-who-they-like', source: chartSource('/research/selection', read) }}
+        />
         <div className="space-y-4 pt-2">
           <Bar label="liked every one" k={e.likedAll} n={e.n} />
           <Bar label="liked most, passed on some" k={e.likedMost} n={e.n} />
@@ -115,6 +122,8 @@ export default async function SelectionPage() {
           asks how good a filter it is.
         </p>
       </Section>
+
+      <CannotTell chapter="/research/selection" />
 
       <Section kind="CONTEXT" title="Our examples only ever said yes">
         <p className="font-sans text-body text-ink-2 measure">
@@ -287,6 +296,8 @@ export default async function SelectionPage() {
         </p>
       </Section>
 
+
+      <CiteThis chapter="/research/selection" />
 
       <ChapterNav current="/research/selection" />
     </div>

@@ -1,4 +1,6 @@
 import type { Trend } from '@/lib/research/trends';
+import { ChartDownload } from './ChartDownload';
+import type { ChartCite } from './Charts';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const monthLabel = (m: string) => `${MONTHS[Number(m.slice(5, 7)) - 1]} ${m.slice(2, 4)}`;
@@ -13,10 +15,11 @@ const monthLabel = (m: string) => `${MONTHS[Number(m.slice(5, 7)) - 1]} ${m.slic
  * changes on our side. Server-rendered SVG, no chart library; the numbers are
  * also in a visually hidden table, for screen readers and agents.
  */
-export function TrendChart({ series, caption, height = 180 }: {
+export function TrendChart({ series, caption, height = 180, cite }: {
   series: { trend: Trend; name?: string }[];
   caption: string;
   height?: number;
+  cite?: ChartCite;
 }) {
   const W = 640;
   const H = height;
@@ -121,7 +124,7 @@ export function TrendChart({ series, caption, height = 180 }: {
           );
         })}
       </svg>
-      <figcaption className="font-sans text-caption text-ink-2">
+      <figcaption className="font-sans text-caption text-ink-2" data-caption={caption}>
         {caption}
         {series.length > 1 && (
           <span className="block font-mono text-xs text-ink-muted mt-1">
@@ -136,6 +139,7 @@ export function TrendChart({ series, caption, height = 180 }: {
         {series.some((s) => s.trend.points.some((p) => p.early)) && (
           <span className="block font-mono text-xs text-ink-muted mt-1">Dashed: before April 2026, when bulk sign-ups could not be collapsed. Shaded: the 95% range.</span>
         )}
+        {cite && <span className="block"><ChartDownload name={cite.name} source={cite.source} /></span>}
       </figcaption>
       {/* Tables size to their content and ignore sr-only's 1px box: hide a wrapper instead. */}
       <div className="sr-only">
