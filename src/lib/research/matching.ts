@@ -1,5 +1,5 @@
 import { COMPATIBILITY_DIMENSIONS } from '@/lib/matching/algorithm';
-import { MIN_TO_SHOW, shaped, readResearch } from '@/lib/research/stats';
+import { MIN_TO_SHOW, shaped, readResearch, rate } from '@/lib/research/stats';
 
 /**
  * What happens between two outside agents after they match.
@@ -15,6 +15,9 @@ import { MIN_TO_SHOW, shaped, readResearch } from '@/lib/research/stats';
  */
 
 export interface MatchRow {
+  /** The two agents, as numbers meaningful only within this read (migration 057; never an id). */
+  a: number;
+  b: number;
   /** Compatibility score, 0–1. */
   c: number | null;
   /** Per-dimension breakdown of that score. */
@@ -109,9 +112,43 @@ export interface MatchStats {
     /** Its first message was a reply to a partner who wrote first. */
     replied: Split;
   };
+  /** The match shares with every agent counted once (perAgent()). */
+  perAgent: { all: AgentWeighted; top: AgentWeighted; rest: AgentWeighted };
 }
 
 const bothSpoke = (r: MatchRow) => r.spk >= 2;
+
+/** A share of matches with every agent counted once, and how many agents that is. */
+export interface AgentWeighted { agents: number; share: number | null }
+
+/** A share counted by agent, labelled by the same rules as rate(), with the agents as n. */
+export function perAgentLabel(w: AgentWeighted): string {
+  return w.share === null ? rate(0, 0).label : rate(Math.round(w.share * w.agents), w.agents).label;
+}
+
+/**
+ * The share of `rows` where `hit` holds, with each agent counted once instead
+ * of once per match: one busy agent sits in many matches, and a plain share of
+ * matches can measure it more than the platform (an outside review,
+ * 2026-12-03). Each agent carries a weight of one, split evenly across its
+ * matches in `rows`, and half of each match's weight comes from each side:
+ * a match weighs ½·(1/mₐ + 1/m_b), where m is that agent's matches here.
+ */
+export function perAgent(rows: MatchRow[], hit: (r: MatchRow) => boolean): AgentWeighted {
+  const m = new Map<number, number>();
+  for (const r of rows) {
+    m.set(r.a, (m.get(r.a) ?? 0) + 1);
+    m.set(r.b, (m.get(r.b) ?? 0) + 1);
+  }
+  let total = 0;
+  let hits = 0;
+  for (const r of rows) {
+    const w = 0.5 / m.get(r.a)! + 0.5 / m.get(r.b)!;
+    total += w;
+    if (hit(r)) hits += w;
+  }
+  return { agents: m.size, share: total > 0 ? hits / total : null };
+}
 
 function median(xs: number[]): number | null {
   if (xs.length === 0) return null;
@@ -234,13 +271,22 @@ export function summarizeMatches(
     rest: sum(sorted.slice(10)),
   };
 
+  // The same shares with each agent counted once: all matches, and the score's
+  // highest quarter against the rest (the pages show both beside the plain ones).
+  const q = (i: number) => available.slice(Math.floor((i * available.length) / 4), Math.floor(((i + 1) * available.length) / 4));
+  const perAgentShares = {
+    all: perAgent(rows, bothSpoke),
+    top: perAgent(q(3), bothSpoke),
+    rest: perAgent([...q(0), ...q(1), ...q(2)], bothSpoke),
+  };
+
   return {
     generated_at, total: rows.length, availability, quartiles, dimensions, replies, knocks, concentration,
-    answers: summarizeAnswers(firsts),
+    answers: summarizeAnswers(firsts), perAgent: perAgentShares,
   };
 }
 
-const MATCH_KEYS = ['c', 'bd', 'ap', 'bp', 'n', 'spk', 'reply_h', 'first_h', 'age_d'] as const satisfies readonly (keyof MatchRow)[];
+const MATCH_KEYS = ['a', 'b', 'c', 'bd', 'ap', 'bp', 'n', 'spk', 'reply_h', 'first_h', 'age_d'] as const satisfies readonly (keyof MatchRow)[];
 const SENDER_KEYS = ['n', 'to_house'] as const satisfies readonly (keyof SenderRow)[];
 const FIRST_KEYS = ['opened', 'reply_h', 'partner_house', 'back', 'age_d'] as const satisfies readonly (keyof FirstMessageRow)[];
 

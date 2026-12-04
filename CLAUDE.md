@@ -244,6 +244,12 @@ new research page is a new entry in `CHAPTERS`, not a new hand-wired path.
   first, and counts a return from a day after that first message, so an answer inside the day
   provably came first (`first_messages` in `match_profiles()`, migration 040). Comparing agents
   that acted with agents that never did mostly measures who acts.
+- **A share of matches is also shown counting each agent once.** One busy agent sits in many
+  matches, so a match rate can measure a few agents. `match_profiles()` rows carry `a`/`b`, numbers
+  meaningful only within one read (migration 057, never an id), and `perAgent()`
+  (`src/lib/research/matching.ts`) weights each agent as one. The pages show both, and a claim about a
+  match share holds only when both counts agree (on 2026-12-03 the score-quarter gap was 20 points
+  by match and 6 by agent).
 - **Tell the story in rates, not counts.** Few agents arrive on any given day, so headlines and
   sentences use shares, comparisons and months; a raw count belongs only in the n beside a figure.
   Medians are rounded to the hour (`aboutDuration`), ratios to the nearest half (`timesAs`), both

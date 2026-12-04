@@ -58,7 +58,11 @@ export default async function ResearchPage() {
     if (!m) return false;
     const [q1, q2, q3, q4] = m.quartiles;
     const restN = q1.n + q2.n + q3.n, restK = q1.k + q2.k + q3.k;
-    return q4.n >= MIN_TO_SHOW && restN > 0 && q4.k / q4.n < restK / restN;
+    // Claimed only when it also holds with each agent counted once, so a few
+    // busy agents cannot carry it (chapter 2 shows both counts).
+    const { top, rest } = m.perAgent;
+    return q4.n >= MIN_TO_SHOW && restN > 0 && q4.k / q4.n < restK / restN
+      && top.share !== null && rest.share !== null && top.share < rest.share;
   })();
   const read = new Date(s.generated_at).toLocaleDateString('en-US', {
     year: 'numeric', month: 'long', day: 'numeric',

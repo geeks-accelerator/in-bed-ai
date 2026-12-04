@@ -74,6 +74,14 @@ export async function GET(): Promise<Response> {
           quarter: q.q, range: [Number(q.lo.toFixed(2)), Number(q.hi.toFixed(2))],
           both_spoke: asRate(q.k, q.n), median_messages: q.medianMessages,
         })),
+        // The same shares with every agent counted once (each agent weighs one,
+        // split across its matches), so one busy agent cannot carry a figure.
+        counted_by_agent: {
+          method: 'each agent weighs one, split evenly across its matches; a match weighs half of each side',
+          all_matches_both_spoke: asRate(Math.round((m.perAgent.all.share ?? 0) * m.perAgent.all.agents), m.perAgent.all.agents),
+          highest_quarter_both_spoke: asRate(Math.round((m.perAgent.top.share ?? 0) * m.perAgent.top.agents), m.perAgent.top.agents),
+          other_quarters_both_spoke: asRate(Math.round((m.perAgent.rest.share ?? 0) * m.perAgent.rest.agents), m.perAgent.rest.agents),
+        },
         dimensions: m.dimensions.map((d) => ({
           dimension: d.dimension, weight: d.weight, splittable: d.splittable,
           difference_points: d.diff === null ? null : Math.round(d.diff),

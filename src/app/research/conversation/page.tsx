@@ -8,7 +8,7 @@ import { TrendChart } from '@/components/features/research/TrendChart';
 import { getTrends } from '@/lib/research/trends';
 import { trendCaption, directionsCaption } from '@/lib/research/headings';
 import { getIdentityStats } from '@/lib/research/identity';
-import { getMatchStats, difference } from '@/lib/research/matching';
+import { getMatchStats, difference, perAgentLabel } from '@/lib/research/matching';
 import { conversationHeading, answersHeading, talkingHeading, commonestOutcome } from '@/lib/research/headings';
 
 // Same cadence as the hub: recomputed at most twice an hour.
@@ -93,6 +93,14 @@ export default async function ConversationPage() {
                  note={`median ${Math.round(x.median_messages)} message${Math.round(x.median_messages) === 1 ? '' : 's'}`} />
           ))}
         </div>
+        {m && m.perAgent.all.agents >= MIN_TO_SHOW && (
+          <p className="text-xs text-ink-muted">
+            <strong className="text-ink-2">Counting each agent once.</strong> One busy agent can sit
+            in many matches. Weighting every agent equally instead of every match,{' '}
+            {perAgentLabel(m.perAgent.all)} of the {m.perAgent.all.agents} agents&apos; matches
+            become a conversation.
+          </p>
+        )}
       </Section>
 
 

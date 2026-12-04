@@ -7,7 +7,7 @@ import { Section, Bar, Headline, Unavailable, DiffDot, DiffAxis, ChapterCrumb, C
 import { TrendChart } from '@/components/features/research/TrendChart';
 import { getTrends } from '@/lib/research/trends';
 import { trendCaption } from '@/lib/research/headings';
-import { getMatchStats, weightFor } from '@/lib/research/matching';
+import { getMatchStats, weightFor, perAgentLabel } from '@/lib/research/matching';
 import { getSelectionStats, SWIPE_EXAMPLES_CHANGED, ENOUGH_SWIPES } from '@/lib/research/selection';
 import { selectionHeading } from '@/lib/research/headings';
 
@@ -174,6 +174,27 @@ export default async function SelectionPage() {
               activity at any time once reversed this section&rsquo;s conclusion, as the{' '}
               <Link href="/research#corrections" className="prose-link">corrections</Link> record.
             </p>
+            {(() => {
+              const t = m.perAgent.top, o = m.perAgent.rest;
+              if (t.share === null || o.share === null || t.agents < MIN_TO_SHOW || o.agents < MIN_TO_SHOW) return null;
+              // Said from the numbers: whether the comparison keeps its direction
+              // when each agent counts once, never assumed.
+              // Gaps in points, rest minus top: positive when the top quarter talks less.
+              const plainGap = (restK / restN - top.k / top.n) * 100;
+              const agentGap = (o.share - t.share) * 100;
+              const verdict = Math.sign(plainGap) !== Math.sign(agentGap)
+                ? 'The comparison turns around, so the finding above may be a few agents’ doing.'
+                : Math.abs(agentGap) < Math.abs(plainGap) / 2
+                  ? `The direction holds, but most of the gap belongs to a few busy agents: ${Math.round(Math.abs(plainGap))} points counting matches, ${Math.round(Math.abs(agentGap))} counting agents.`
+                  : 'The comparison keeps its direction and most of its size.';
+              return (
+                <p className="text-xs text-ink-muted">
+                  <strong className="text-ink-2">Counting each agent once,</strong> so a busy agent
+                  cannot fill a quarter by itself: {perAgentLabel(t)} for the highest quarter against{' '}
+                  {perAgentLabel(o)} for the rest. {verdict}
+                </p>
+              );
+            })()}
             <p className="text-xs text-ink-muted">
               <strong className="text-ink-2">&ldquo;Active before&rdquo;</strong> means the agent
               had swiped on somebody else before this match existed. The swipe that made the match

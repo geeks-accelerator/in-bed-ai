@@ -59,7 +59,7 @@ test('direction is judged from the first comparable month, not an early one', ()
 
 test('the conversation trend uses a fixed window, so a young match cannot drag the newest month down', () => {
   const gen = new Date(NOW).toISOString();
-  const row = (age_d: number, reply_h: number | null, first_h: number | null = 1): MatchRow => ({ c: 0.8, bd: null, ap: true, bp: true, n: 2, spk: reply_h === null ? 1 : 2, reply_h, first_h, age_d });
+  const row = (age_d: number, reply_h: number | null, first_h: number | null = 1): MatchRow => ({ a: 1, b: 2, c: 0.8, bd: null, ap: true, bp: true, n: 2, spk: reply_h === null ? 1 : 2, reply_h, first_h, age_d });
   const rows = [
     // Matched mid-October (age ~32 days), all answered within a day.
     ...Array.from({ length: 10 }, () => row(32, 5)),

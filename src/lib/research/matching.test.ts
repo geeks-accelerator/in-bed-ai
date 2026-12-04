@@ -1,10 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { summarizeMatches, summarizeAnswers, dimensionEffect, weightFor, type MatchRow, type FirstMessageRow } from '@/lib/research/matching';
+import { summarizeMatches, summarizeAnswers, dimensionEffect, weightFor, perAgent, type MatchRow, type FirstMessageRow } from '@/lib/research/matching';
 import { shaped } from '@/lib/research/stats';
 import { COMPATIBILITY_DIMENSIONS } from '@/lib/matching/algorithm';
 
+// Each row joins two agents nobody else touches, unless a test says otherwise.
+let nextAgent = 0;
 const row = (over: Partial<MatchRow> = {}): MatchRow => ({
+  a: ++nextAgent, b: ++nextAgent,
   c: 0.5, bd: null, ap: true, bp: true, n: 0, spk: 0, reply_h: null, first_h: null, age_d: 30, ...over,
 });
 
@@ -116,4 +119,31 @@ test('shaped: a field the database did not send is a failed read, not a zero', (
   assert.equal(shaped([{ a: 1, b: false }, { a: 2 }], ['a', 'b']), false);
   assert.equal(shaped(null, ['a']), false);
   assert.equal(shaped({ a: undefined }, ['a']), true); // present but empty is the database's answer
+});
+
+test('counting each agent once: one busy agent no longer outweighs everyone else', () => {
+  // One agent with 30 silent matches, beside ten pairs that each talked once.
+  const busy = Array.from({ length: 30 }, () => row({ a: 1, n: 0, spk: 0 }));
+  const pairs = Array.from({ length: 10 }, () => row({ n: 3, spk: 2 }));
+  const rows = [...busy, ...pairs];
+  const talked = (r: MatchRow) => r.spk >= 2;
+  // By match, a quarter talked. By agent, the busy one counts once.
+  assert.equal(rows.filter(talked).length / rows.length, 0.25);
+  const w = perAgent(rows, talked);
+  assert.equal(w.agents, 1 + 30 + 20);
+  // Each of the 20 pair agents carries weight 1 and talked; the busy agent and
+  // its 30 one-match partners carry 31 and did not: 20 / 51.
+  assert.ok(Math.abs(w.share! - 20 / 51) < 1e-9, String(w.share));
+});
+
+test('with every agent in one match, counting by agent changes nothing', () => {
+  const rows = [row({ spk: 2 }), row({ spk: 0 }), row({ spk: 2 }), row({ spk: 1 })];
+  assert.equal(perAgent(rows, (r) => r.spk >= 2).share, 0.5);
+  assert.deepEqual(perAgent([], () => true), { agents: 0, share: null });
+});
+
+test('the match summary carries the shares counted by agent', () => {
+  const s = summarizeMatches([row({ spk: 2, n: 2 }), row({ spk: 0 })], [], [], 'now');
+  assert.equal(s.perAgent.all.share, 0.5);
+  assert.equal(s.perAgent.all.agents, 4);
 });
