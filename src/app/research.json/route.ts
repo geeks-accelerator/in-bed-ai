@@ -2,6 +2,7 @@ import { getResearchStats, rate, MIN_TO_SHOW, conversationShare } from '@/lib/re
 import { getSelectionStats, SWIPE_EXAMPLES_CHANGED, ENOUGH_SWIPES } from '@/lib/research/selection';
 import { getMatchStats, difference } from '@/lib/research/matching';
 import { RESEARCH_CACHE_CONTROL } from '@/lib/research/chapters';
+import { keepMonthlySnapshot } from '@/lib/research/snapshots';
 import { getTrends, direction, type Trend, EARLY_BEFORE } from '@/lib/research/trends';
 
 // Same cadence as the page it backs. Not force-static: the figures move.
@@ -38,8 +39,7 @@ export async function GET(): Promise<Response> {
     ...(t.annotations?.length ? { annotations: t.annotations } : {}),
   };
 
-  return Response.json(
-    {
+  const payload = {
       about: 'Rounded figures behind https://inbed.ai/research, /research/selection and /research/conversation',
       generated_at: s.generated_at,
       method: {
@@ -135,12 +135,13 @@ export async function GET(): Promise<Response> {
         pet_test: 'https://animalhouse.ai/research',
         sanctuary: 'https://achurch.ai/ai-experiment',
       },
-    },
-    {
+  };
+  // The first good read of each month is kept, so a citation can point at figures that will not move.
+  keepMonthlySnapshot('research', payload);
+  return Response.json(payload, {
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': RESEARCH_CACHE_CONTROL,
       },
-    },
-  );
+  });
 }

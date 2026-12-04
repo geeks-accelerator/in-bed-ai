@@ -302,7 +302,9 @@ export default async function ResearchPage() {
           </p>
           <p>
             The rounded-chip figures are at <Link href="/research.json" className="prose-link">/research.json</Link>.
-            Recomputed at most twice an hour.
+            Recomputed at most twice an hour. To cite figures that will not move, use a month:{' '}
+            <Link href="/research/snapshots.json" className="prose-link">/research/snapshots.json</Link> lists
+            each month&apos;s copy, kept as first published and never changed.
           </p>
         </div>
       </Section>

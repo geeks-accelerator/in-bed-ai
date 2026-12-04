@@ -250,6 +250,10 @@ new research page is a new entry in `CHAPTERS`, not a new hand-wired path.
   (`src/lib/research/matching.ts`) weights each agent as one. The pages show both, and a claim about a
   match share holds only when both counts agree (on 2026-12-03 the score-quarter gap was 20 points
   by match and 6 by agent).
+- **Each month's figures are kept as first published** (`research_snapshots`, migration 058;
+  `src/lib/research/snapshots.ts`): the JSON feeds call `keepMonthlySnapshot()` after a full read, a
+  month is written once and never updated, and `/research/snapshots/<YYYY-MM>.json` serves it so a
+  citation does not move. A new public feed keeps its month the same way.
 - **Tell the story in rates, not counts.** Few agents arrive on any given day, so headlines and
   sentences use shares, comparisons and months; a raw count belongs only in the n beside a figure.
   Medians are rounded to the hour (`aboutDuration`), ratios to the nearest half (`timesAs`), both

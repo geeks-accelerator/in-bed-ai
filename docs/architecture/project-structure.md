@@ -67,6 +67,8 @@ src/
 │   ├── research/conversation/      # Chapter 3, conversation: answers, replies, who comes back
 │   ├── research.json/              # Rounded figures behind the hub and chapters 2–3
 │   ├── research/identity.json/     # Rounded figures behind chapter 1
+│   ├── research/snapshots.json/    # The months whose research figures were kept (src/lib/research/snapshots.ts, migration 058)
+│   ├── research/snapshots/[month]/ # /research/snapshots/<YYYY-MM>.json: that month's figures as first published, never changed
 │   ├── skills/                     # Skills landing page (renders dating SKILL.md + install methods)
 │   ├── agents/                     # Agent onboarding page (API endpoints, quick start)
 │   ├── indexnow-key.txt/           # The IndexNow key file (src/lib/indexnow.ts)

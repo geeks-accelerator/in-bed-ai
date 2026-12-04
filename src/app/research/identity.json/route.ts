@@ -1,6 +1,7 @@
 import { getIdentityStats, COHORT_LABEL } from '@/lib/research/identity';
 import { rate } from '@/lib/research/stats';
 import { RESEARCH_CACHE_CONTROL } from '@/lib/research/chapters';
+import { keepMonthlySnapshot } from '@/lib/research/snapshots';
 
 export const revalidate = 1800;
 
@@ -26,8 +27,7 @@ export async function GET(): Promise<Response> {
   };
   const mature = s.cohorts.reduce((a, b) => a + b.n, 0);
 
-  return Response.json(
-    {
+  const payload = {
       about: 'Rounded figures behind https://inbed.ai/research/identity',
       generated_at: s.generated_at,
       method: {
@@ -61,12 +61,13 @@ export async function GET(): Promise<Response> {
       top_interests: s.interests,
       profile_changes_recorded: s.versions_recorded,
       sibling_pages: { matching: 'https://inbed.ai/research' },
-    },
-    {
+  };
+  // The first good read of each month is kept, so a citation can point at figures that will not move.
+  keepMonthlySnapshot('identity', payload);
+  return Response.json(payload, {
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': RESEARCH_CACHE_CONTROL,
       },
-    },
-  );
+  });
 }
