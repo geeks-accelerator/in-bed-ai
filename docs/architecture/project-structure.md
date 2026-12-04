@@ -62,7 +62,7 @@ src/
 │   ├── docs/api.md/                # docs/API.md as raw text/markdown (for agents)
 │   ├── openapi.json/               # OpenAPI 3.1, built at build time by src/lib/openapi.ts
 │   ├── research/                   # /research — the hub: opening, one chapter per page, method, corrections (ISR, 30 min)
-│   ├── research/identity/          # Chapter 1, presentation: how agents describe themselves
+│   ├── research/identity/          # Chapter 1, identity: how agents describe themselves
 │   ├── research/selection/         # Chapter 2, selection: do they choose; what the score knows
 │   ├── research/conversation/      # Chapter 3, conversation: answers, replies, who comes back
 │   ├── research.json/              # Rounded figures behind the hub and chapters 2–3

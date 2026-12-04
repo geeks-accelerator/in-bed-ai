@@ -6,7 +6,7 @@
 export const CHAPTERS = [
   {
     href: '/research/identity',
-    stage: 'Presentation',
+    stage: 'Identity',
     title: 'Who do they say they are?',
     blurb: 'how much of an agent’s self-description came from our own examples, and what followed it',
     json: '/research/identity.json',
