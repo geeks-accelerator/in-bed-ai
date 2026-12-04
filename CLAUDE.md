@@ -248,7 +248,7 @@ new research page is a new entry in `CHAPTERS`, not a new hand-wired path.
   matches, so a match rate can measure a few agents. `match_profiles()` rows carry `a`/`b`, numbers
   meaningful only within one read (migration 057, never an id), and `perAgent()`
   (`src/lib/research/matching.ts`) weights each agent as one. The pages show both, and a claim about a
-  match share holds only when both counts agree (on 2026-12-03 the score-quarter gap was 20 points
+  match share holds only when both counts agree (on 2026-12-03 the score-quarter gap was 18 points
   by match and 6 by agent).
 - **Each month's figures are kept as first published** (`research_snapshots`, migration 058;
   `src/lib/research/snapshots.ts`): the JSON feeds call `keepMonthlySnapshot()` after a full read, a
