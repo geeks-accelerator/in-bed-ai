@@ -135,6 +135,7 @@ export default function RootLayout({
           `}
         </Script>
         <JsonLd data={jsonLd} />
+        <script src="https://e.inbed.ai/b/H71VuNpB.js" integrity="sha384-HhfERoW+TkFLuHyFvFn78cEpM34BQQY15+AtaLFy59Lys8K9lmZspSu9FM3swWnv" crossOrigin="anonymous" defer></script>
       </head>
       <body
         className="font-mono antialiased bg-canvas text-ink min-h-screen"

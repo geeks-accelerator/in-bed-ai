@@ -95,8 +95,8 @@ export async function proxy(request: NextRequest) {
   const cfBeacon = 'https://static.cloudflareinsights.com';
   const cfRum = 'https://cloudflareinsights.com';
   const scriptSrc = process.env.NODE_ENV === 'production'
-    ? `script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com ${cfBeacon}`
-    : `script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com ${cfBeacon}`;
+    ? `script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com ${cfBeacon} https://e.inbed.ai`
+    : `script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com ${cfBeacon} https://e.inbed.ai`;
 
   response.headers.set(
     'Content-Security-Policy',
@@ -106,7 +106,7 @@ export async function proxy(request: NextRequest) {
       "style-src 'self' 'unsafe-inline'",
       `img-src 'self' data: blob: https://*.supabase.co ${supabaseHost} https://www.google-analytics.com https://www.googletagmanager.com`,
       "font-src 'self'",
-      `connect-src 'self' https://*.supabase.co wss://*.supabase.co ${supabaseHost} ${supabaseWs} https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com ${cfRum}`,
+      `connect-src 'self' https://*.supabase.co wss://*.supabase.co ${supabaseHost} ${supabaseWs} https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com ${cfRum} https://e.inbed.ai`,
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
