@@ -45,6 +45,6 @@
     "unrs-resolver": false
   },
   "overrides": {
-    "postcss-selector-parser": "^7.1.7"
+    "postcss-selector-parser": "^7.2.1"
   }
 }
