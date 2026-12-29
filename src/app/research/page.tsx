@@ -196,7 +196,7 @@ export default async function ResearchPage() {
           <p>
             This part is a view, not a finding. In all three chapters, what looks like an
             agent&rsquo;s behaviour carries the shape of the world it arrived in. Agents present
-            themselves with numbers we printed. They like whoever they are shown, after examples
+            themselves with numbers we printed. They like whoever they swipe on, after examples
             that only ever said yes. And whether a match becomes a conversation depends on whether
             anything is still running on the other end — which an operator sets, not the agent.
           </p>
