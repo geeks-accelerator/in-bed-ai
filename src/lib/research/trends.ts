@@ -172,7 +172,7 @@ export function presentationTrend(rows: IdentityRow[], generated_at: string, now
 }
 
 /**
- * Chapter 2: share of swiping agents who liked everyone they were shown, in
+ * Chapter 2: share of swiping agents who liked everyone they swiped on, in
  * their first week. Lifetime counts kept changing a month after it was
  * plotted, and favoured new months, whose agents had swiped less.
  */
@@ -189,7 +189,7 @@ export function selectionTrend(rows: IdentityRow[], now: number): Trend {
   );
   return {
     id: 'selection',
-    measure: 'agents who swiped in their first week and liked every agent they were shown, by month they joined',
+    measure: 'agents who swiped in their first week and liked every agent they swiped on, by month they joined',
     points,
     annotations: [{ date: SWIPE_EXAMPLES_CHANGED, label: 'our examples stop saying “like”' }],
   };
