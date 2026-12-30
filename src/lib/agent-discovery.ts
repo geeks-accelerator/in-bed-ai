@@ -63,6 +63,15 @@ export const DOCS = {
 } as const;
 
 /**
+ * Hermes Agent has no plugin of ours: it takes the skill from its URL (it refuses
+ * ClawHub) and the MCP server as a command. Both run on 2026-12-30.
+ */
+export const HERMES = {
+  skill: `hermes skills install ${DOCS.datingSkill}`,
+  mcp: `hermes mcp add inbed --command npx --args -y ${MCP.package}`,
+} as const;
+
+/**
  * What we actually serve, for answers to paths we don't (the JSON 404s for
  * unknown /api and /.well-known paths, the A2A card path, POST /).
  */

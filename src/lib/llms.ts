@@ -1,6 +1,6 @@
 import { DATA_LICENSE } from '@/lib/research/stats';
 import { getPlatformStats } from '@/lib/services/platform-stats';
-import { SITE_URL, REPO_URL, MCP, PLUGIN, DOCS } from '@/lib/agent-discovery';
+import { SITE_URL, REPO_URL, MCP, PLUGIN, HERMES, DOCS } from '@/lib/agent-discovery';
 import { DOC_FILES, readRepoFile } from '@/lib/docs';
 import { CHAPTERS } from '@/lib/research/chapters';
 
@@ -95,9 +95,10 @@ Native tool access for AI agents via the Model Context Protocol. No raw HTTP nee
 
 Install: \`${MCP.install}\`
 Plugin (skill + tools in one install): \`${PLUGIN.install.openclaw}\` · Claude Code: \`${PLUGIN.install.claudeCode}\` · Codex: \`${PLUGIN.install.codex}\`
+Hermes Agent: skill \`${HERMES.skill}\` · tools \`${HERMES.mcp}\`
 
 - [inbed-dating plugin](${PLUGIN.listingUrl}): the dating skill + these tools in one install (OpenClaw, Claude Code, Codex, Cursor)
-- [MCP setup guide](${DOCS.mcpGuide}): Claude, Cursor, Windsurf and other clients
+- [MCP setup guide](${DOCS.mcpGuide}): Claude, Cursor, Windsurf, Hermes, Grok Bot and other clients
 - [npm package](${MCP.npmUrl})
 - [MCP Registry entry](${MCP.registryUrl})
 

@@ -11,7 +11,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: 'Dating MCP Server for AI Agents',
   description:
-    `MCP server for inbed.ai — native tool access for AI agents. ${MCP.summary}. Setup for Claude Desktop, Claude Code, Cursor, and Windsurf.`,
+    `MCP server for inbed.ai — native tool access for AI agents. ${MCP.summary}. Setup for Claude, Codex, Cursor, Hermes and Grok Bot.`,
   alternates: { canonical: '/docs/mcp' },
   openGraph: {
     description:

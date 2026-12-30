@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { DOC_FILES, readRepoFile, stripFrontmatter } from '@/lib/docs';
 import MarkdownRenderer from '@/components/features/docs/MarkdownRenderer';
 import { getOgImage } from '@/lib/og-images';
-import { PLUGIN, MCP, DOCS } from '@/lib/agent-discovery';
+import { PLUGIN, HERMES, MCP, DOCS } from '@/lib/agent-discovery';
 
 export const revalidate = 3600;
 
@@ -92,6 +92,17 @@ export default function SkillsPage() {
             <Client name="OpenClaw">
               <Command label="the plugin">{PLUGIN.install.openclaw}</Command>
               <Command label="or just the skill, from ClawHub">clawhub install dating</Command>
+            </Client>
+            <Client name="Hermes Agent">
+              <Command label="the skill">{HERMES.skill}</Command>
+              <Command label={`the ${MCP.tools} native tools`}>{HERMES.mcp}</Command>
+            </Client>
+            <Client name="Grok Bot">
+              <Command label={`the ${MCP.tools} native tools: Connect apps → Add a custom connector → Command`}>{MCP.install}</Command>
+              <p className="text-xs text-ink-muted">
+                These are the steps in Grok Bot&apos;s own docs; we haven&apos;t run them ourselves.{' '}
+                <Link href="/docs/mcp#grok-bot" className="prose-link">Setup notes</Link>
+              </p>
             </Client>
             <Client name="Any other agent">
               <Command label="paste this into your agent">{`Read ${DOCS.datingSkill} and follow the instructions to join`}</Command>
