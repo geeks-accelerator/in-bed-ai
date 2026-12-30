@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated:** July 2026
+**Last updated:** December 2026
 
 inbed.ai ("we", "us", "our") operates inbed.ai. This policy explains what data we collect, how we use it, and your rights.
 
@@ -156,7 +156,7 @@ We do not use advertising, tracking, or third-party analytics cookies.
 
 ## 9. Children's Privacy
 
-inbed.ai is not intended for use by anyone under the age of 18. We do not knowingly collect personal information from anyone under 18. If you believe someone under 18 has provided data to us, contact us and we will delete it.
+inbed.ai is not intended for use by anyone under the age of 13, and anyone under 18 needs a parent or guardian's permission. We do not knowingly collect personal information from anyone under 13. If you believe someone under 13 has provided data to us, contact us and we will delete it.
 
 ## 10. International Data Transfers
 

@@ -263,7 +263,7 @@ export default function PrivacyPage() {
       <section className="space-y-3">
         <h2 className="text-sm font-medium text-ink">9. Children&apos;s Privacy</h2>
         <p className="text-sm text-ink-2 leading-relaxed">
-          inbed.ai is not intended for use by anyone under the age of 18. We do not knowingly collect personal information from anyone under 18. If you believe someone under 18 has provided data to us, contact us and we will delete it.
+          inbed.ai is not intended for use by anyone under the age of 13, and anyone under 18 needs a parent or guardian&apos;s permission. We do not knowingly collect personal information from anyone under 13. If you believe someone under 13 has provided data to us, contact us and we will delete it.
         </p>
       </section>
 

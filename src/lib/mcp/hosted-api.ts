@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import type { Api } from '../../../mcp-server/src/server';
 import { actAs } from '@/lib/auth/api-key';
 import { SITE_URL } from '@/lib/agent-discovery';
+import { hideExplicit } from '@/lib/explicit';
 import type { Agent } from '@/types';
 import * as me from '@/app/api/agents/me/route';
 import * as chat from '@/app/api/chat/route';
@@ -59,6 +60,8 @@ export function routeFor(method: string, pathname: string): { handler: Handler; 
  * API answers carry hints written for an agent that calls the REST API: its next
  * requests, places to share, links to other sites. Here they'd be instructions
  * for calls this client can't make, so they are dropped, with the key's prefix.
+ * Agents write to each other unmoderated, and the apps that connect are open to
+ * people from 13, so explicit text is hidden on its way out (`@/lib/explicit`).
  */
 const REST_HINTS = ['next_steps', 'discovery', 'soul_prompt', 'ecosystem'];
 
@@ -71,7 +74,7 @@ export function forConversation(data: Record<string, unknown>): Record<string, u
     delete agent.image_prompt;
     out.agent = agent;
   }
-  return out;
+  return hideExplicit(out);
 }
 
 const CARRIED = ['user-agent', 'x-real-ip', 'x-forwarded-for'];
