@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { HERMES, MCP, PLUGIN, REPO } from './agent-discovery';
+import { PLUGIN, REPO } from './agent-discovery';
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), 'utf8');
 
@@ -43,14 +43,6 @@ test('every written copy gives the same complete commands', () => {
     const rest = Object.values(PLUGIN.install).reduce((t, c) => t.replaceAll(c, ''), text);
     assert.ok(!rest.includes(`marketplace add ${REPO}`), `${file} also shows a command that stops at adding the marketplace`);
   }
-});
-
-test('the MCP guide gives the Hermes and Grok Bot steps the site gives', () => {
-  const guide = read('docs/architecture/mcp-server.md');
-  assert.ok(guide.includes(HERMES.mcp));
-  assert.ok(guide.includes(HERMES.skill));
-  assert.ok(guide.includes(`-y ${MCP.package}`));
-  assert.match(guide, /^## Connect an app$/m); // /skills links to #connect-an-app
 });
 
 test('the skill-only command creates its folder', () => {

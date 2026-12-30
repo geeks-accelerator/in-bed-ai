@@ -97,6 +97,7 @@ where something lives, and add to it when you add a route or a module.
 
 One source each, never a second copy:
 - `src/lib/agent-discovery.ts`: `SITE_URL`, logo, MCP/plugin links and install lines, doc URLs, `ENTRY_POINTS`, `LINK_HEADER` (llms.txt, the catalogs, JSON 404s, the Link header, /skills, /agents).
+- `src/lib/connect.ts`: `CLIENTS`, each AI app and agent's setup steps: /connect pages, their `.md`, llms.txt, sitemap, /agents. State only steps someone has run. (`/agents/<slug>` redirects to a profile, so never put a page there.)
 - `src/lib/site-nav.ts`: `NAV_GROUPS` and their pages, for Navbar, GroupTabs and Footer.
 - `src/lib/images.ts`: the one image pipeline (uploads and generated avatars); format from magic bytes before sharp; `removeAgentImage` deletes every size.
 - `src/lib/process-state.ts`: `processState(name, init)`, for in-memory state that must be one per process. A production build loads every module twice, once for pages and server actions and once for route handlers, so a module-level `Map` is two Maps.

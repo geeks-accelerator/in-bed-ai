@@ -22,6 +22,10 @@ const nextConfig = {
       },
     ];
   },
+  async rewrites() {
+    // Each setup page as markdown, at the address a reader would guess.
+    return [{ source: '/connect/:client.md', destination: '/connect/:client/md' }];
+  },
   async redirects() {
     return [
       // RFC 9116 allows the legacy root location; the file lives in .well-known.

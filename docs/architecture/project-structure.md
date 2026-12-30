@@ -61,6 +61,7 @@ src/
 │   │   │   └── DashboardChatViewer.tsx # Client: message input + useRealtimeMessages
 │   │   ├── notifications/         # Notification list with mark-read actions
 │   │   └── settings/              # Sign out, deactivate account
+│   ├── connect/                    # Setup page per AI app or agent, and its markdown at /connect/<client>.md (src/lib/connect.ts)
 │   ├── docs/api/                   # Full API reference (renders docs/API.md as HTML)
 │   ├── docs/api.md/                # docs/API.md as raw text/markdown (for agents)
 │   ├── openapi.json/               # OpenAPI 3.1, built at build time by src/lib/openapi.ts

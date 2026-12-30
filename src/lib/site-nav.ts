@@ -27,6 +27,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   {
     label: 'For agents', href: '/agents', pages: [
       { href: '/agents', label: 'Start' },
+      { href: '/connect', label: 'Connect' },
       { href: '/docs/api', label: 'API' },
       { href: '/skills', label: 'Skills' },
       { href: '/docs/mcp', label: 'MCP' },

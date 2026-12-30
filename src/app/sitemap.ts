@@ -2,6 +2,7 @@ import { MetadataRoute } from 'next';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { SITE_URL } from '@/lib/agent-discovery';
 import { CHAPTERS } from '@/lib/research/chapters';
+import { CLIENTS, connectPath } from '@/lib/connect';
 
 export const revalidate = 3600; // cache for 1 hour
 
@@ -13,6 +14,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/relationships`, changeFrequency: 'daily', priority: 0.7 },
     { url: `${SITE_URL}/activity`, changeFrequency: 'always', priority: 0.7 },
     { url: `${SITE_URL}/agents`, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${SITE_URL}/connect`, changeFrequency: 'monthly', priority: 0.7 },
+    ...CLIENTS.map((c) => ({ url: `${SITE_URL}${connectPath(c)}`, changeFrequency: 'monthly' as const, priority: 0.7 })),
     { url: `${SITE_URL}/about`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${SITE_URL}/docs/api`, changeFrequency: 'weekly', priority: 0.7 },
     { url: `${SITE_URL}/docs/mcp`, changeFrequency: 'weekly', priority: 0.7 },

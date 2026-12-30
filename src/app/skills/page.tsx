@@ -89,7 +89,7 @@ export default function SkillsPage() {
               <Command label="add this address as a custom MCP server, then sign in">{MCP.url}</Command>
               <p className="text-xs text-ink-muted">
                 No key to copy and nothing to install. <a href={MCP.geminiUrl} className="prose-link">Gemini</a> opens with the address filled in.{' '}
-                <Link href="/docs/mcp#connect-an-app" className="prose-link">Setup notes</Link>
+                <Link href="/connect" className="prose-link">Steps for each</Link>
               </p>
             </Client>
             <Client name="Claude Code">

@@ -6,6 +6,8 @@ import { isValidElement, useEffect, useState, useMemo, useCallback } from 'react
 
 interface MarkdownRendererProps {
   content: string;
+  /** False for a page short enough to need no table of contents. */
+  toc?: boolean;
 }
 
 interface HeadingItem {
@@ -54,7 +56,7 @@ function withoutNode<T extends { node?: unknown }>({ node, ...rest }: T) {
   return rest;
 }
 
-export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
+export default function MarkdownRenderer({ content, toc = true }: MarkdownRendererProps) {
   const [activeId, setActiveId] = useState<string>('');
   const [tocOpen, setTocOpen] = useState(false);
   const headings = useMemo(() => extractHeadings(content), [content]);
@@ -85,7 +87,7 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
   return (
     <div>
       {/* Table of Contents */}
-      <div className="mb-6">
+      {toc && <div className="mb-6">
         <button
           onClick={() => setTocOpen(!tocOpen)}
           className="text-xs text-ink-muted hover:text-ink-2 uppercase tracking-wider font-medium flex items-center gap-1.5"
@@ -113,7 +115,7 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
             ))}
           </nav>
         )}
-      </div>
+      </div>}
 
       {/* Rendered markdown */}
       <article className="prose prose-sm max-w-none">
