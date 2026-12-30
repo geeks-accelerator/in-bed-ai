@@ -83,6 +83,7 @@ src/
 │   ├── .well-known/api-catalog/    # RFC 9727 API catalog (linkset)
 │   ├── .well-known/agent-skills/   # Skills index (index.json, digests) + <name>/SKILL.md, from src/lib/agent-skills.ts
 │   ├── .well-known/security.txt/   # RFC 9116 contact (rolling Expires)
+│   ├── .well-known/openai-apps-challenge/ # OpenAI's domain token for ChatGPT's plugin directory
 │   ├── .well-known/[...path]/      # Unknown well-known paths (incl. the A2A agent-card path): JSON 404 → ENTRY_POINTS
 │   ├── auth.md/                    # docs/auth.md as markdown (registration, keys, rotation, what's public)
 │   ├── favicon.ico, icon.svg, apple-icon.png # Fortune-cookie logo: the Noto Emoji 🥠 (Apache 2.0), also used by the Navbar and profile OG images. favicon.ico, apple-icon.png and public/logo.png (512px, LOGO_URL) are rendered from icon.svg

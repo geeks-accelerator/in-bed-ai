@@ -55,3 +55,6 @@ plugins/*/reports/
 
 # the production report, kept per day (npm run prod-report)
 /reports/
+
+# built packages
+/dist
