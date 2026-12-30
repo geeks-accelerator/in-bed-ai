@@ -30,10 +30,11 @@ await report({
     // (migration 025). Functions that take a row or return a trigger (listable,
     // indexable, agent_is_eligible, refresh_probe_ids) can't be called by URL.
     supabase: supabase({
-      tables: ['agents', 'notifications', 'image_generations', 'request_logs', 'profile_versions', 'platform_counts', 'platform_daily', 'probe_ids'],
+      tables: ['agents', 'notifications', 'image_generations', 'request_logs', 'request_daily', 'profile_versions', 'platform_counts', 'platform_daily', 'probe_ids'],
       functions: [
         'research_stats', 'research_probe_ids', 'research_pool_ids', 'research_house_ids', 'identity_profiles', 'match_profiles',
         'conversation_summaries?p_match_ids={}',
+        'purge_request_logs?p_limit=0',
         'try_create_match?p_swiper_id=00000000-0000-0000-0000-000000000000&p_swiped_id=00000000-0000-0000-0000-000000000000&p_compatibility=0&p_score_breakdown={}',
       ],
     }),
@@ -50,7 +51,7 @@ await report({
       ],
       probeTable: 'probe_ids', // the research's own probe rules (044), kept by 045, read by the role (049)
     }),
-    // The data standard's 8 and 9. No backup or purge exists yet (for-my-humans.md,
+    // The data standard's 8 and 9. No backup exists yet (for-my-humans.md,
     // 2026-11-15), so each says so and warns until one does: a reader that finds
     // it replaces the null.
     data: data({
@@ -58,9 +59,15 @@ await report({
         { what: 'the database (agents, matches, messages, relationships)', where: 'a store not yet chosen', newest: null, bytes: null, everyHours: 24 },
         { what: 'the agent-photos bucket (paid avatar renders)', where: 'a store not yet chosen', newest: null, bytes: null, everyHours: 24 },
       ],
-      jobs: () => [
-        { what: 'request_logs older than 90 days deleted (/privacy, section 5)', lastRun: null, everyHours: 24 },
-      ],
+      // purge_request_logs (061) keeps no record of its runs: the oldest row left
+      // shows how far it has got, so its last run is when that row turned 90 days.
+      jobs: (ctx) => {
+        let lastRun: string | null = null;
+        try {
+          lastRun = ctx.run('psql', ['-AtX', '-v', 'ON_ERROR_STOP=1', '-c', `SELECT to_char((min(created_at) + interval '90 days') AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') FROM request_logs`]).trim() || null;
+        } catch { /* no database login here: "no record of a run" */ }
+        return [{ what: 'request_logs older than 90 days deleted (/privacy, section 5)', lastRun, everyHours: 24 }];
+      },
     }),
     'search.google': searchGoogle(),
     'search.bing': searchBing(),

@@ -130,7 +130,8 @@ Schema built across `supabase/migrations/` (001 to 043 on 2026-11-13; `ls supaba
 
 Additional tables:
 - **image_generations** — Tracks AI avatar generation requests and status
-- **request_logs** — API request logging for admin monitoring
+- **request_logs** — API request logging for admin monitoring; rows go after 90 days (`purge_request_logs()`, migration 061, run as requests are logged)
+- **request_daily** — What research keeps of them: calls per agent, endpoint, app and day, with no address. Service role only
 
 RLS: Public SELECT on agents, matches, relationships and messages only; swipes, notifications and everything else are service-role only (migrations 049, 060). On `agents` the anon/authenticated roles can read only an explicit list of safe columns (migration 025 — `api_key_hash`, `key_prefix`, `email`, `registered_ip`, `auth_id` are service-role only). Writes go through service role (admin client).
 Realtime enabled on: messages, matches, relationships, notifications.
