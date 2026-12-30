@@ -275,6 +275,8 @@ new research page is a new entry in `CHAPTERS`, not a new hand-wired path.
 - **The study is called "Left on Read"** (`STUDY_NAME` in `src/lib/research/stats.ts`): the home
   page section, /about, link text and the research pages' eyebrow lines read it. The /research
   title stays the question people search for. Never type the name into copy.
+- **The published figures are CC BY 4.0** (`DATA_LICENSE` in `src/lib/research/stats.ts`): the Dataset markup, `CiteThis`,
+  every research JSON file and llms.txt read it. A new public feed carries it too. The code stays MIT.
 - **A figure shown in more than one place has one function.** `conversationShare()` (stats.ts)
   and `publishedPersonalityShare()` (identity.ts) feed the hub, their chapters and the home page;
   a fourth place calls them, never re-derives the share inline.

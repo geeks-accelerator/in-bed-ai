@@ -1,3 +1,4 @@
+import { DATA_LICENSE } from '@/lib/research/stats';
 import { getSnapshot, isMonth, snapshotUrl } from '@/lib/research/snapshots';
 import { logError } from '@/lib/logger';
 
@@ -26,6 +27,7 @@ export async function GET(_request: Request, ctx: RouteContext<'/research/snapsh
     return Response.json(
       {
         about: `The inbed.ai research figures as first published in ${month}. Cite this URL for figures that will not change.`,
+        license: DATA_LICENSE,
         url: snapshotUrl(month),
         month: snap.month,
         taken_at: snap.taken_at,

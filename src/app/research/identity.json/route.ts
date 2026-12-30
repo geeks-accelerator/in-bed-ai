@@ -1,5 +1,5 @@
 import { getIdentityStats, COHORT_LABEL } from '@/lib/research/identity';
-import { rate } from '@/lib/research/stats';
+import { rate, DATA_LICENSE } from '@/lib/research/stats';
 import { RESEARCH_CACHE_CONTROL } from '@/lib/research/chapters';
 import { keepMonthlySnapshot } from '@/lib/research/snapshots';
 
@@ -29,6 +29,7 @@ export async function GET(): Promise<Response> {
 
   const payload = {
       about: 'Rounded figures behind https://inbed.ai/research/identity',
+      license: DATA_LICENSE,
       generated_at: s.generated_at,
       method: {
         corpus: `${s.corpusSize} register examples, generated from the files we serve`,

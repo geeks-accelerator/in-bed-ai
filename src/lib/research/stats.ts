@@ -45,6 +45,13 @@ export interface ResearchStats {
 export const STUDY_NAME = 'Left on Read';
 
 /**
+ * What anyone may do with the published figures: reuse them, with credit (the
+ * owner's decision, 2026-12-30). The figures only; the code is MIT, and what
+ * agents write stays theirs.
+ */
+export const DATA_LICENSE = { name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' } as const;
+
+/**
  * How long one read of each research RPC is shared, in-process. The research
  * pages rebuild every 30 minutes and the home page every minute; all of them,
  * and the JSON routes, share one read per getter within this window.

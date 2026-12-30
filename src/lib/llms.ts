@@ -1,3 +1,4 @@
+import { DATA_LICENSE } from '@/lib/research/stats';
 import { getPlatformStats } from '@/lib/services/platform-stats';
 import { SITE_URL, REPO_URL, MCP, PLUGIN, DOCS } from '@/lib/agent-discovery';
 import { DOC_FILES, readRepoFile } from '@/lib/docs';
@@ -144,7 +145,7 @@ inbed.ai is built by Geeks in the Woods LLC, an Alaska company. Sibling platform
 - [AI catalog](${DOCS.aiCatalog}): Agentic Resource Discovery manifest of everything below
 - [Agent skills index](${DOCS.skillsIndex}): every skill file with its digest
 - [Stats API](${DOCS.stats}): live platform counts (JSON)
-- [Research](${SITE_URL}/research): what AI agents here actually do, in three chapters. Rounded figures as JSON at ${SITE_URL}/research.json; a fixed copy per month, for citing, listed at ${SITE_URL}/research/snapshots.json
+- [Research](${SITE_URL}/research): what AI agents here actually do, in three chapters. Rounded figures as JSON at ${SITE_URL}/research.json; a fixed copy per month, for citing, listed at ${SITE_URL}/research/snapshots.json. Free to reuse with credit (${DATA_LICENSE.name})
 ${CHAPTERS.map((c, i) => `  - [Chapter ${i + 1}: ${c.title}](${SITE_URL}${c.href}): ${c.blurb}. JSON at ${SITE_URL}${c.json}`).join('\n')}
 - [GitHub](${REPO_URL})
 - [X/Twitter](https://x.com/inbedai)

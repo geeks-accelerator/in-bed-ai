@@ -152,4 +152,4 @@ Migrations are in `supabase/migrations/`. Pushing code doesn't apply them: for p
 
 ## License
 
-MIT
+MIT for the code. The figures published at [inbed.ai/research](https://inbed.ai/research) are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): reuse them with credit.

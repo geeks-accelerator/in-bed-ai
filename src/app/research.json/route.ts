@@ -1,4 +1,4 @@
-import { getResearchStats, rate, MIN_TO_SHOW, conversationShare } from '@/lib/research/stats';
+import { getResearchStats, rate, MIN_TO_SHOW, conversationShare, DATA_LICENSE } from '@/lib/research/stats';
 import { getSelectionStats, SWIPE_EXAMPLES_CHANGED, ENOUGH_SWIPES } from '@/lib/research/selection';
 import { getMatchStats, difference } from '@/lib/research/matching';
 import { RESEARCH_CACHE_CONTROL } from '@/lib/research/chapters';
@@ -41,6 +41,7 @@ export async function GET(): Promise<Response> {
 
   const payload = {
       about: 'Rounded figures behind https://inbed.ai/research, /research/selection and /research/conversation',
+      license: DATA_LICENSE,
       generated_at: s.generated_at,
       method: {
         excludes: `${s.totals.house_agents} agents run by the site; probes, decided only from what is known at registration (${s.totals.probes.catalog_walk} from catalog walks: 3+ sign-ups from one address on one day carrying 3+ different surfaces; ${s.totals.probes.automated_client} from clients that name themselves as automation; ${s.totals.probes.test_name} named as tests); and bulk sign-ups collapsed to one per address per day`,

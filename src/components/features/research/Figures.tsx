@@ -1,5 +1,5 @@
 import Link from '@/components/ui/Link';
-import { rate, STUDY_NAME } from '@/lib/research/stats';
+import { rate, STUDY_NAME, DATA_LICENSE } from '@/lib/research/stats';
 import { CHAPTERS, type ChapterHref } from '@/lib/research/chapters';
 import { RELATED_WORK } from '@/lib/research/related-work';
 import { LIMITS } from '@/lib/research/limits';
@@ -283,6 +283,10 @@ export async function CiteThis({ chapter }: { chapter: ChapterHref }) {
           every half hour: <a href={`${SITE_URL}${c.json}`} className="prose-link">{SITE_URL}{c.json}</a>.
         </p>
       )}
+      <p>
+        The figures are free to reuse with credit, under{' '}
+        <a href={DATA_LICENSE.url} rel="license" className="prose-link">{DATA_LICENSE.name}</a>.
+      </p>
     </section>
   );
 }

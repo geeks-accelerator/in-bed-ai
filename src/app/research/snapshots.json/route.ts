@@ -1,3 +1,4 @@
+import { DATA_LICENSE } from '@/lib/research/stats';
 import { listSnapshots, snapshotUrl } from '@/lib/research/snapshots';
 import { logError } from '@/lib/logger';
 
@@ -11,6 +12,7 @@ export async function GET(): Promise<Response> {
     return Response.json(
       {
         about: 'Monthly copies of the inbed.ai research figures, each as first published that month and never changed. Cite a month for figures that will not move.',
+        license: DATA_LICENSE,
         months: months.map((m) => ({ month: m.month, url: snapshotUrl(m.month), feeds: m.feeds })),
       },
       { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300, s-maxage=3600' } },

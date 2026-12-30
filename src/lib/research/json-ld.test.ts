@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SITE_URL } from '@/lib/agent-discovery';
 import { RESEARCH_PATHS } from './chapters';
-import { STUDY_NAME } from './stats';
+import { DATA_LICENSE, STUDY_NAME } from './stats';
 import { researchJsonLd } from './json-ld';
 
 type Node = Record<string, unknown> & { '@type': string };
@@ -33,6 +33,7 @@ test('the dataset is described once, on the hub, with files that exist', () => {
   assert.doesNotMatch(description, /\d/, 'a figure here would go stale out of sight');
   const files = (d.distribution as { contentUrl: string }[]).map((f) => f.contentUrl);
   assert.equal(files.length, 3);
+  assert.equal(d.license, DATA_LICENSE.url);
   for (const f of files) assert.ok(existsSync(app(f.slice(SITE_URL.length), 'route.ts')), `${f} is not a route`);
 });
 
@@ -42,5 +43,11 @@ test('each page passes its own title, and only once its figures were read', () =
     const at = src.indexOf(`researchJsonLd('${path}', { headline: TITLE, description: DESCRIPTION })`);
     assert.ok(at > 0, `${path} does not describe itself`);
     assert.ok(at > src.indexOf('<Unavailable />'), `${path} describes an article it could not show`);
+  }
+});
+
+test('every file of figures carries the licence it may be reused under', () => {
+  for (const route of ['research.json', 'research/identity.json', 'research/snapshots.json', 'research/snapshots/[month]']) {
+    assert.match(readFileSync(app(route, 'route.ts'), 'utf8'), /^\s+license: DATA_LICENSE,$/m, `${route} states no licence`);
   }
 });
