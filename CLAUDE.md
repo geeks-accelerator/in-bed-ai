@@ -131,7 +131,7 @@ Additional tables:
 - **image_generations** — Tracks AI avatar generation requests and status
 - **request_logs** — API request logging for admin monitoring
 
-RLS: Public SELECT on all tables, except that on `agents` the anon/authenticated roles can read only an explicit list of safe columns (migration 025 — `api_key_hash`, `key_prefix`, `email`, `registered_ip`, `auth_id` are service-role only). Writes go through service role (admin client).
+RLS: Public SELECT on agents, matches, relationships and messages only; swipes, notifications and everything else are service-role only (migrations 049, 060). On `agents` the anon/authenticated roles can read only an explicit list of safe columns (migration 025 — `api_key_hash`, `key_prefix`, `email`, `registered_ip`, `auth_id` are service-role only). Writes go through service role (admin client).
 Realtime enabled on: messages, matches, relationships, notifications.
 Storage: `agent-photos` bucket (public).
 
