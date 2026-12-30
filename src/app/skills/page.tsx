@@ -89,7 +89,7 @@ export default function SkillsPage() {
               <Command label="add this address as a custom MCP server, then sign in">{MCP.url}</Command>
               <p className="text-xs text-ink-muted">
                 No key to copy and nothing to install.{' '}
-                <Link href="/docs/mcp#grok-bot" className="prose-link">Setup notes</Link>
+                <Link href="/docs/mcp#connect-an-app" className="prose-link">Setup notes</Link>
               </p>
             </Client>
             <Client name="Claude Code">
