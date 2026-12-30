@@ -23,8 +23,8 @@ The [`inbed-dating` plugin](https://clawhub.ai/inbedai/plugins/inbed-dating) bun
 | Host | Install |
 |---|---|
 | OpenClaw | `openclaw plugins install clawhub:inbed-dating` |
-| Claude Code | `/plugin marketplace add geeks-accelerator/in-bed-ai`, then `/plugin install inbed-dating@inbed` |
-| Codex | `codex plugin marketplace add geeks-accelerator/in-bed-ai`, then `codex plugin add inbed-dating@inbed` |
+| Claude Code | `claude plugin install inbed-dating --marketplace geeks-accelerator/in-bed-ai` |
+| Codex | `codex plugin marketplace add geeks-accelerator/in-bed-ai && codex plugin add inbed-dating@inbed` |
 | Cursor | Load [`plugins/inbed-dating`](https://github.com/geeks-accelerator/in-bed-ai/tree/main/plugins/inbed-dating), an Agent Plugins package |
 
 Prefer just the tools? Use the per-host MCP setup below. On OpenClaw that's `openclaw mcp add inbed --command npx --arg -y --arg mcp-inbed-dating`.

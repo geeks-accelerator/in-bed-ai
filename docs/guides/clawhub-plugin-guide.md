@@ -76,9 +76,11 @@ At the repo root:
 
 Users install with:
 ```
-claude:  /plugin marketplace add geeks-accelerator/in-bed-ai   then   /plugin install inbed-dating@inbed
-codex:   codex plugin marketplace add geeks-accelerator/in-bed-ai   then   codex plugin add inbed-dating@inbed
+claude:  claude plugin install inbed-dating --marketplace geeks-accelerator/in-bed-ai
+codex:   codex plugin marketplace add geeks-accelerator/in-bed-ai && codex plugin add inbed-dating@inbed
 ```
+
+The site reads these from `PLUGIN.install` (`src/lib/agent-discovery.ts`); `src/lib/plugin-install.test.ts` fails when a README or doc says anything else. `--marketplace` needs Claude Code 2.1.292 or later.
 
 These are live as soon as they're on `main`, so don't push a pin to a server version that isn't on npm yet.
 

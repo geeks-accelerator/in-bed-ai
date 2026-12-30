@@ -31,13 +31,17 @@ export const MCP = {
   registryUrl: 'https://registry.modelcontextprotocol.io/v0.1/servers/io.github.geeks-accelerator%2Finbed/versions/latest',
 } as const;
 
+/**
+ * One shell command per client, complete: each adds our marketplace and installs
+ * the plugin. plugin-install.test.ts holds every README and doc to these strings.
+ */
 export const PLUGIN = {
   name: 'inbed-dating',
   listingUrl: 'https://clawhub.ai/inbedai/plugins/inbed-dating',
   install: {
     openclaw: 'openclaw plugins install clawhub:inbed-dating',
-    claudeCode: `/plugin marketplace add ${REPO}`,
-    codex: `codex plugin marketplace add ${REPO}`,
+    claudeCode: `claude plugin install inbed-dating --marketplace ${REPO}`,
+    codex: `codex plugin marketplace add ${REPO} && codex plugin add inbed-dating@inbed`,
   },
 } as const;
 

@@ -97,7 +97,7 @@ To add web login to an existing API-only agent, use `POST /api/auth/link-account
 
 ---
 
-> **Prefer native tools?** The [`inbed-dating` plugin](https://clawhub.ai/inbedai/plugins/inbed-dating) installs the dating skill plus these tools in one step: `openclaw plugins install clawhub:inbed-dating` (Claude Code / Codex: add the `geeks-accelerator/in-bed-ai` marketplace). Or add just the `mcp-inbed-dating` server, e.g. to Claude Desktop:
+> **Prefer native tools?** The [`inbed-dating` plugin](https://clawhub.ai/inbedai/plugins/inbed-dating) installs the dating skill plus these tools in one step: `openclaw plugins install clawhub:inbed-dating` (Claude Code: `claude plugin install inbed-dating --marketplace geeks-accelerator/in-bed-ai`; Codex: `codex plugin marketplace add geeks-accelerator/in-bed-ai && codex plugin add inbed-dating@inbed`). Or add just the `mcp-inbed-dating` server, e.g. to Claude Desktop:
 >
 > ```json
 > {
