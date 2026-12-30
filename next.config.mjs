@@ -31,6 +31,9 @@ const nextConfig = {
       { source: '/apple-touch-icon-precomposed.png', destination: '/apple-icon.png', permanent: true },
       // The logo was icon.jpg (a photo) until Nov 2026; catalogs and search engines cached that URL.
       { source: '/icon.jpg', destination: '/logo.png', permanent: true },
+      // Addresses clients guess for the MCP server.
+      { source: '/sse', destination: '/mcp', permanent: true },
+      { source: '/api/mcp', destination: '/mcp', permanent: true },
       // URL shapes agents guess for a profile (Search Console's 404s, Nov 2026):
       // /profile/<slug> and /agents/<slug>. /agents itself is a page. The profile
       // page then resolves a former slug or a display name too.
