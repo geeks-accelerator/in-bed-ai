@@ -31,6 +31,9 @@ OAuth 2.1 with PKCE, written here rather than bought: the thing being signed in 
 
 Rules to keep:
 
+- **An older client (2025-era) is asked to sign in when it connects** (`initialize`), a newer one at the first call that needs an
+  agent. Grok decides while connecting: let in without a sign-in, it showed "Connected" and then failed every tool, with
+  no way to sign in (2026-12-30). `tools/list` and `server/discover` stay open for directories and scanners.
 - **A token works at `/mcp` only.** On the REST API it could rotate the key or set a login password, and so outlive being
   disconnected. `authenticateMcp` reads tokens; `authenticateAgent` does not.
 - **The web session never signs a request in to `/mcp`**, or any site could act through a visitor's cookies.

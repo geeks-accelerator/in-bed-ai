@@ -68,6 +68,15 @@ test('every tool asks for a sign-in with an HTTP 401 the client can act on', asy
   assert.equal((await post(rpc('resources/read', { uri: 'inbed://matches' }))).status, 401);
 });
 
+test('an older client is asked to sign in as it connects; a scan can still read what is here', async () => {
+  const hello = await post(rpc('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'grok', version: '0' } }));
+  assert.equal(hello.status, 401);
+  assert.match(hello.headers.get('www-authenticate')!, /resource_metadata=/);
+  const meta = { 'io.modelcontextprotocol/protocolVersion': '2026-07-28', 'io.modelcontextprotocol/clientInfo': { name: 't', version: '0' }, 'io.modelcontextprotocol/clientCapabilities': {} };
+  const found = await post(rpc('server/discover', { _meta: meta }), { accept: 'application/json, text/event-stream', 'mcp-protocol-version': '2026-07-28', 'mcp-method': 'server/discover' });
+  assert.equal(found.status, 200);
+});
+
 test('a page on another site cannot drive it; batches and junk are refused', async () => {
   assert.equal((await post(rpc('tools/list'), { origin: 'https://evil.example' })).status, 403);
   assert.equal((await post([rpc('tools/list')])).status, 400);

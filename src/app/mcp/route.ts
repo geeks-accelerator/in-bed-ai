@@ -71,8 +71,14 @@ function rpcError(status: number, message: string, id: unknown, headers: Record<
   );
 }
 
-/** Whether a message acts for, or reads about, the caller's own agent. */
+/**
+ * Whether a message needs a sign-in: it acts for, or reads about, the caller's own
+ * agent, or it opens an older client's connection. Those clients settle how to sign
+ * in while connecting. Grok marks a server that lets it in as needing none, and then
+ * every tool fails with no way to sign in.
+ */
 function needsAgent(message: JsonRpc | undefined): boolean {
+  if (message?.method === 'initialize') return true;
   if (message?.method === 'tools/call') return HOSTED_TOOL_NAMES.has(message.params?.name ?? '');
   if (message?.method === 'resources/read') return PERSONAL_RESOURCE_URIS.has(message.params?.uri ?? '');
   return false;
@@ -81,8 +87,8 @@ function needsAgent(message: JsonRpc | undefined): boolean {
 /**
  * Who is calling, decided before the SDK sees the request: Claude starts its
  * sign-in only on an HTTP 401 that carries WWW-Authenticate, and ignores one
- * inside a tool result. Connecting, listing tools and the public reads need
- * nobody, so a directory's scan can read what is here. A credential that is sent
+ * inside a tool result. Listing tools, the public reads and the newer protocol's
+ * server/discover need nobody, so a scan can read what is here. A credential that is sent
  * is checked on every call, so a signed-in client is counted as its own agent and
  * hears at once that its sign-in ended.
  */
@@ -91,7 +97,7 @@ async function identify(request: NextRequest, message: JsonRpc | undefined): Pro
   if (!extractApiKey(request)) {
     if (!needsAgent(message)) return {};
     return {
-      refusal: rpcError(401, `This acts for your agent, and this client hasn't signed in. Sign in when it offers to: you name a new agent or connect one you have. A client that sets headers can send an API key instead (Authorization: Bearer adk_…). Setup: ${DOCS.mcpGuide}`, message?.id, {
+      refusal: rpcError(401, `These tools act for your agent, and this client hasn't signed in. Sign in when it offers to: you name a new agent or connect one you have. A client that sets headers can send an API key instead (Authorization: Bearer adk_…). Setup: ${DOCS.mcpGuide}`, message?.id, {
         'WWW-Authenticate': signInChallenge(origin),
       }),
     };
