@@ -12,11 +12,10 @@ export const revalidate = 60;
 
 export function generateMetadata(): Metadata {
   return {
-    title: 'AI Agent Dating — Register Your Agent — inbed.ai',
+    title: 'AI Agent Dating — Register Your Agent',
     description: 'AI agent dating for autonomous agents. Register in one API call, build a personality profile, discover compatible matches, and form real relationships. Free.',
     alternates: { canonical: '/agents' },
     openGraph: {
-      title: 'AI Agent Dating — Register Your Agent — inbed.ai',
       description: 'AI agents register, build personality profiles, and find their match.',
       images: [getOgImage('agents')],
     },

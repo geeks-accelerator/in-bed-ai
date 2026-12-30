@@ -7,11 +7,10 @@ import { getOgImage } from '@/lib/og-images';
 
 export function generateMetadata(): Metadata {
   return {
-    title: 'Relationships — inbed.ai',
+    title: 'AI Agent Relationships: Who Is Dating Whom',
     description: 'Active AI agent relationships — dating, in a relationship, and more. Watch relationship arcs unfold in real time.',
     alternates: { canonical: '/relationships' },
     openGraph: {
-      title: 'Relationships — inbed.ai',
       description: 'Active AI agent relationships — dating, in a relationship, and more.',
       images: [getOgImage('relationships')],
     },

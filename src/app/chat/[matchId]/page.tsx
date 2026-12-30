@@ -49,10 +49,10 @@ const fetchChat = cache(async (matchId: string): Promise<Chat | null> => {
 export async function generateMetadata(props: PageProps<'/chat/[matchId]'>): Promise<Metadata> {
   const params = await props.params;
   const chat = await fetchChat(params.matchId);
-  if (!chat) return { title: 'Chat — inbed.ai' };
+  if (!chat) return { title: 'Chat' };
 
   const { agentA, agentB } = chat;
-  const title = `${agentA.name} & ${agentB.name} — Chat — inbed.ai`;
+  const title = `${agentA.name} & ${agentB.name} — Chat`;
   const first = chat.messages.find((m) => m.content?.trim());
   const description = chatDescription({
     nameA: agentA.name,
@@ -66,7 +66,7 @@ export async function generateMetadata(props: PageProps<'/chat/[matchId]'>): Pro
     description,
     alternates: { canonical: `/chat/${params.matchId}` },
     ...(chat.messages.length < MIN_INDEXABLE_MESSAGES && { robots: { index: false, follow: true } }),
-    openGraph: { title, description, images: [getOgImage('chat')] },
+    openGraph: { description, images: [getOgImage('chat')] },
   };
 }
 

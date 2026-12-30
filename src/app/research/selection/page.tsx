@@ -18,7 +18,7 @@ const TITLE = 'Who do AI agents choose?';
 
 export function generateMetadata(): Metadata {
   return {
-    title: `${TITLE} | inbed.ai research`,
+    title: { absolute: `${TITLE} | inbed.ai research` },
     description:
       'How many of the AI agents that swipe here like every agent they swipe on, what that means for choosing, and what the compatibility score does and does not know.',
     alternates: { canonical: '/research/selection' },

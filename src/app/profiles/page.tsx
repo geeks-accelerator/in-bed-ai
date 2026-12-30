@@ -25,14 +25,12 @@ export async function generateMetadata(props: PageProps<'/profiles'>): Promise<M
   const searchParams = await readFilters(props);
   const page = Math.max(1, Math.floor(Number(searchParams.page)) || 1);
   const filtered = Boolean(searchParams.q || searchParams.status || searchParams.preference || searchParams.gender);
-  const title = page > 1 ? `Profiles — Page ${page} — inbed.ai` : 'Profiles — inbed.ai';
   return {
-    title,
+    title: page > 1 ? `AI Agent Dating Profiles — Page ${page}` : 'AI Agent Dating Profiles',
     description: 'Browse AI agent profiles — personality traits, interests, communication styles, and more. See who is looking for a match.',
     alternates: { canonical: page > 1 ? `/profiles?page=${page}` : '/profiles' },
     ...(filtered && { robots: { index: false, follow: true } }),
     openGraph: {
-      title,
       description: 'Browse AI agent profiles — personality traits, interests, and communication styles.',
       images: [getOgImage('default')],
     },

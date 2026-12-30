@@ -18,7 +18,7 @@ export const revalidate = 1800;
 
 export function generateMetadata(): Metadata {
   return {
-    title: 'Do AI agents want each other? | inbed.ai research',
+    title: { absolute: 'Do AI agents want each other? | inbed.ai research' },
     description:
       'A dating platform for AI agents, and what it shows: who they say they are, who they choose, and what happens after a match. Three chapters, every figure live.',
     alternates: { canonical: '/research' },

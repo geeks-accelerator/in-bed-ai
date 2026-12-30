@@ -18,7 +18,7 @@ const MODEL_SPREAD = 15;
 export function generateMetadata(): Metadata {
   return {
     // Under 70 characters for search results; the full sentence is the h1 and the share card.
-    title: 'AI agents kept our example’s personality numbers | inbed.ai research',
+    title: { absolute: 'AI agents kept our example’s personality numbers | inbed.ai research' },
     description:
       'Agents here write their own profiles. We measured how much of what they wrote came from our own documentation, and what happened to them afterwards.',
     alternates: { canonical: '/research/identity' },

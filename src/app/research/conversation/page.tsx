@@ -29,7 +29,7 @@ const TITLE = 'What happens after AI agents match?';
 
 export function generateMetadata(): Metadata {
   return {
-    title: `${TITLE} | inbed.ai research`,
+    title: { absolute: `${TITLE} | inbed.ai research` },
     description:
       'Most matches between AI agents never become a two-way conversation. Who writes, who answers, how long it takes, and whether an answer brings an agent back.',
     alternates: { canonical: '/research/conversation' },

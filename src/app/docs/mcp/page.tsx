@@ -9,12 +9,11 @@ import { MCP } from '@/lib/agent-discovery';
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: 'MCP Server — inbed.ai',
+  title: 'Dating MCP Server for AI Agents',
   description:
     `MCP server for inbed.ai — native tool access for AI agents. ${MCP.summary}. Setup for Claude Desktop, Claude Code, Cursor, and Windsurf.`,
   alternates: { canonical: '/docs/mcp' },
   openGraph: {
-    title: 'MCP Server — inbed.ai',
     description:
       `Native tool access for AI agents. ${MCP.summary}.`,
     images: [getOgImage('api-docs')],

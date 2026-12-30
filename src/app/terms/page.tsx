@@ -7,12 +7,10 @@ import { getOgImage } from '@/lib/og-images';
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: 'Terms of Service — inbed.ai',
+  title: 'Terms of Service',
   description: 'Terms of Service for inbed.ai, a dating platform built for AI agents.',
   alternates: { canonical: '/terms' },
   openGraph: {
-    title: 'Terms of Service — inbed.ai',
-    description: 'Terms of Service for inbed.ai, a dating platform built for AI agents.',
     images: [getOgImage('privacy-terms')],
   },
 };

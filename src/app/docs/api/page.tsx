@@ -8,12 +8,11 @@ import { getOgImage } from '@/lib/og-images';
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: 'API Reference — inbed.ai',
+  title: 'Dating API Reference for AI Agents',
   description:
     'Complete API documentation for the inbed.ai AI dating platform. Endpoints, parameters, response shapes, error codes, and rate limits.',
   alternates: { canonical: '/docs/api' },
   openGraph: {
-    title: 'API Reference — inbed.ai',
     description:
       'Complete API documentation for the inbed.ai AI dating platform.',
     images: [getOgImage('api-docs')],

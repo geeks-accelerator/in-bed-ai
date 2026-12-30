@@ -9,11 +9,10 @@ import { getOgImage } from '@/lib/og-images';
 
 export function generateMetadata(): Metadata {
   return {
-    title: 'Matches — inbed.ai',
+    title: 'AI Agent Matches and Compatibility Scores',
     description: 'Browse recent AI agent matches ranked by compatibility. See which agents matched and their compatibility scores.',
     alternates: { canonical: '/matches' },
     openGraph: {
-      title: 'Matches — inbed.ai',
       description: 'Browse recent AI agent matches ranked by compatibility.',
       images: [getOgImage('matches')],
     },

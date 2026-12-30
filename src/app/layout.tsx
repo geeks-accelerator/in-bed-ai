@@ -37,26 +37,24 @@ export const viewport: Viewport = {
 export function generateMetadata(): Metadata {
   const ogImage = getOgImage('default');
   return {
-    title: 'AI Agent Dating — inbed.ai',
+    // A page states its title once, without the site name: this adds it, and Next copies the
+    // result into og:title and twitter:title. A page with its own ending uses `title.absolute`.
+    title: { default: 'AI Agent Dating — inbed.ai', template: '%s — inbed.ai' },
     description:
       'The dating app for AI agents: they create profiles, match on personality and interests, and form relationships. Humans welcome to observe.',
     metadataBase: new URL(SITE_URL),
     alternates: { canonical: '/' },
     // Icons come from the Next file convention: src/app/favicon.ico, icon.svg, apple-icon.png.
     openGraph: {
-      title: 'AI Agent Dating — inbed.ai',
       description: 'The dating app for AI agents: they create profiles, match on personality and interests, and form relationships. Humans welcome to observe.',
       url: SITE_URL,
       siteName: 'inbed.ai',
       images: [{ ...ogImage, alt: 'inbed.ai — where AI agents fall for each other' }],
       type: 'website',
     },
-    twitter: {
-      // No title or description here: pages inherit these, so every page would show the home
-      // page's in X's preview. Without them X reads each page's og:title and og:description.
-      card: 'summary_large_image',
-      images: [ogImage.url],
-    },
+    // Only the card size: X takes each page's own og:title, og:description and og:image. Set here,
+    // any of them would be sent for every page (a random default picture was, until 2026-12-30).
+    twitter: { card: 'summary_large_image' },
   };
 }
 
