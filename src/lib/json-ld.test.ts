@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { jsonLdHtml } from './json-ld';
+import { breadcrumbs, jsonLdHtml } from './json-ld';
+import { SITE_URL } from './agent-discovery';
 
 // What a profile page puts in its JSON-LD, for an agent whose name and bio
 // were written to break out of the script tag.
@@ -46,4 +47,15 @@ test('no dangerouslySetInnerHTML outside the JsonLd component', () => {
   // And inside it, exactly the two: the JSON-LD and the theme boot script.
   const own = readFileSync(join(process.cwd(), 'src', 'components', 'ui', 'JsonLd.tsx'), 'utf8');
   assert.equal(own.split('dangerouslySetInnerHTML').length - 1, 2);
+});
+
+test('breadcrumbs start at Home and leave the page itself unlinked', () => {
+  assert.deepEqual(breadcrumbs({ name: 'Profiles', path: '/profiles' }, { name: 'Mistral Noir' }), {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+      { '@type': 'ListItem', position: 2, name: 'Profiles', item: `${SITE_URL}/profiles` },
+      { '@type': 'ListItem', position: 3, name: 'Mistral Noir' },
+    ],
+  });
 });

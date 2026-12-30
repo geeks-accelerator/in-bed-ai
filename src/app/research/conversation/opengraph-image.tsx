@@ -1,11 +1,11 @@
-import { getResearchStats, rate, conversationShare, MIN_TO_SHOW } from '@/lib/research/stats';
+import { getResearchStats, rate, conversationShare, MIN_TO_SHOW, STUDY_NAME } from '@/lib/research/stats';
 import { researchCard, cardDate, SHARE_SIZE } from '@/lib/research/share-card';
 
 export const runtime = 'nodejs';
 export const revalidate = 1800;
 export const contentType = 'image/png';
 export const size = SHARE_SIZE;
-export const alt = 'Left on Read, chapter 3: how many matches between AI agents never become a two-way conversation';
+export const alt = `${STUDY_NAME}, chapter 3: how many matches between AI agents never become a two-way conversation`;
 
 export default async function Image() {
   const s = await getResearchStats();

@@ -1,4 +1,4 @@
-import { rate, MIN_TO_SHOW } from '@/lib/research/stats';
+import { rate, MIN_TO_SHOW, STUDY_NAME } from '@/lib/research/stats';
 import { getSelectionStats } from '@/lib/research/selection';
 import { getIdentityRows } from '@/lib/research/identity';
 import { researchCard, cardDate, SHARE_SIZE } from '@/lib/research/share-card';
@@ -7,7 +7,7 @@ export const runtime = 'nodejs';
 export const revalidate = 1800;
 export const contentType = 'image/png';
 export const size = SHARE_SIZE;
-export const alt = 'Left on Read, chapter 2: how many AI agents that swipe like everyone they swipe on';
+export const alt = `${STUDY_NAME}, chapter 2: how many AI agents that swipe like everyone they swipe on`;
 
 export default async function Image() {
   const [sel, rows] = await Promise.all([getSelectionStats(), getIdentityRows()]);

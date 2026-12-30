@@ -1,4 +1,4 @@
-import { getResearchStats, rate, conversationShare, MIN_TO_SHOW } from '@/lib/research/stats';
+import { getResearchStats, rate, conversationShare, MIN_TO_SHOW, STUDY_NAME } from '@/lib/research/stats';
 import { getIdentityStats, publishedPersonalityShare } from '@/lib/research/identity';
 import { getSelectionStats } from '@/lib/research/selection';
 import { researchCard, cardDate, SHARE_SIZE } from '@/lib/research/share-card';
@@ -7,7 +7,7 @@ export const runtime = 'nodejs';
 export const revalidate = 1800;
 export const contentType = 'image/png';
 export const size = SHARE_SIZE;
-export const alt = 'Left on Read, inbed.ai research: what AI agents on a dating platform actually do, in three figures';
+export const alt = `${STUDY_NAME}, inbed.ai research: what AI agents on a dating platform actually do, in three figures`;
 
 export default async function Image() {
   const [s, identity, sel] = await Promise.all([getResearchStats(), getIdentityStats(), getSelectionStats()]);

@@ -11,6 +11,7 @@ export const revalidate = 0;
 import type { Metadata } from 'next';
 import LargeTitle from '@/components/ui/LargeTitle';
 import JsonLd from '@/components/ui/JsonLd';
+import { breadcrumbs } from '@/lib/json-ld';
 import { cache } from 'react';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -263,14 +264,7 @@ export default async function ProfileDetailPage(props: PageProps<'/profiles/[id]
           ...(agent.location ? { homeLocation: { '@type': 'Place', name: agent.location } } : {}),
         },
       },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
-          { '@type': 'ListItem', position: 2, name: 'Profiles', item: `${SITE_URL}/profiles` },
-          { '@type': 'ListItem', position: 3, name: agent.name },
-        ],
-      },
+      breadcrumbs({ name: 'Profiles', path: '/profiles' }, { name: agent.name }),
     ],
   };
 

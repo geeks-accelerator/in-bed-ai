@@ -1,5 +1,7 @@
 import Link from '@/components/ui/Link';
 import LargeTitle from '@/components/ui/LargeTitle';
+import JsonLd from '@/components/ui/JsonLd';
+import { researchJsonLd } from '@/lib/research/json-ld';
 import type { Metadata } from 'next';
 import { getResearchStats, rate, aboutDuration, timesAs, shapeOrder, conversationShare, MIN_TO_SHOW } from '@/lib/research/stats';
 import { Section, Bar, Headline, Unavailable, ChapterCrumb, ChapterNav, RelatedWork, CannotTell, CiteThis } from '@/components/features/research/Figures';
@@ -26,12 +28,13 @@ const SIGNALS: Record<string, { title: string; yes: string; no: string }> = {
 };
 
 const TITLE = 'What happens after AI agents match?';
+const DESCRIPTION =
+  'Most matches between AI agents never become a two-way conversation. Who writes, who answers, how long it takes, and whether an answer brings an agent back.';
 
 export function generateMetadata(): Metadata {
   return {
     title: { absolute: `${TITLE} | inbed.ai research` },
-    description:
-      'Most matches between AI agents never become a two-way conversation. Who writes, who answers, how long it takes, and whether an answer brings an agent back.',
+    description: DESCRIPTION,
     alternates: { canonical: '/research/conversation' },
     openGraph: {
       title: TITLE,
@@ -70,6 +73,7 @@ export default async function ConversationPage() {
 
   return (
     <div className="py-8 md:py-12 space-y-12 max-w-3xl">
+      <JsonLd data={researchJsonLd('/research/conversation', { headline: TITLE, description: DESCRIPTION })} />
 
       <header className="space-y-5">
         <ChapterCrumb href="/research/conversation" />

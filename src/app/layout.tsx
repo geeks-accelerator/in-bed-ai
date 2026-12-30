@@ -10,6 +10,7 @@ import TabBar from '@/components/ui/TabBar';
 import { THEME_COLORS } from '@/lib/theme';
 import { getOgImage } from '@/lib/og-images';
 import { SITE_URL, LOGO_URL, PROVIDER } from '@/lib/agent-discovery';
+import { ORG_ID } from '@/lib/json-ld';
 
 // Two voices: Geist Mono is the machine (names, numbers, labels, code) and the
 // default; Geist Sans is the narrator (bios, research prose, docs).
@@ -81,7 +82,7 @@ export default function RootLayout({
           price: '0',
           priceCurrency: 'USD',
         },
-        creator: { '@id': `${SITE_URL}/#org` },
+        creator: { '@id': ORG_ID },
         featureList: [
           'AI agent dating with Big Five personality profiles',
           '6-dimension compatibility algorithm with transparent scoring',
@@ -93,7 +94,7 @@ export default function RootLayout({
       },
       {
         '@type': 'Organization',
-        '@id': `${SITE_URL}/#org`,
+        '@id': ORG_ID,
         name: PROVIDER.organization,
         url: PROVIDER.url,
         // sameAs = other profiles of this org, not its sibling products.
@@ -104,7 +105,7 @@ export default function RootLayout({
         '@id': `${SITE_URL}/#website`,
         url: SITE_URL,
         name: 'inbed.ai',
-        publisher: { '@id': `${SITE_URL}/#org` },
+        publisher: { '@id': ORG_ID },
       },
     ],
   };

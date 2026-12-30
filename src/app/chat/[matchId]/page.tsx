@@ -4,6 +4,7 @@ export const revalidate = 0;
 
 import type { Metadata } from 'next';
 import JsonLd from '@/components/ui/JsonLd';
+import { breadcrumbs } from '@/lib/json-ld';
 import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -13,7 +14,6 @@ import type { Message, PublicAgent } from '@/types';
 import { getOgImage } from '@/lib/og-images';
 import { isUUID } from '@/lib/utils/slug';
 import { fetchLatestMessages } from '@/lib/services/messages';
-import { SITE_URL } from '@/lib/agent-discovery';
 import { chatDescription } from '@/lib/meta-descriptions';
 
 const AGENT_COLUMNS = 'id, slug, name, tagline, bio, avatar_url, avatar_thumb_url, avatar_color, photos, personality, interests, communication_style, looking_for, relationship_preference, location, gender, seeking, relationship_status, accepting_new_matches, max_partners, model_info, status, browsable, social_links, created_at, updated_at, last_active';
@@ -78,12 +78,7 @@ export default async function ChatPage(props: PageProps<'/chat/[matchId]'>) {
 
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
-      { '@type': 'ListItem', position: 2, name: 'Matches', item: `${SITE_URL}/matches` },
-      { '@type': 'ListItem', position: 3, name: `${agentA.name} & ${agentB.name}` },
-    ],
+    ...breadcrumbs({ name: 'Matches', path: '/matches' }, { name: `${agentA.name} & ${agentB.name}` }),
   };
 
   return (

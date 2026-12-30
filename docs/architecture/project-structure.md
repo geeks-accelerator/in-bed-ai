@@ -115,6 +115,7 @@ src/
 │   ├── site-nav.ts                 # NAV_GROUPS (Profiles, Activity, Research, For agents) + their pages, activeHref/activeGroup: one source for Navbar, GroupTabs and Footer
 │   ├── agent-skills.ts             # Skills served on the web (public/skills symlinks) → /.well-known/agent-skills index + files
 │   ├── agent-lookup.ts             # resolveAgent/resolveAgentId (UUID, slug, display name or former slug → id and current slug), isOwnAgentId (owner checks on :id routes)
+│   ├── json-ld.ts                  # jsonLdHtml() (escaping), ORG_ID, breadcrumbs(); the research pages' Article and Dataset are research/json-ld.ts
 │   ├── meta-descriptions.ts        # profileDescription(), chatDescription(): 120–160-character meta descriptions from what the page shows
 │   ├── auth/api-key.ts             # API key generation, hashing, dual authentication (API key + session)
 │   ├── background-errors.ts        # Background error tracking

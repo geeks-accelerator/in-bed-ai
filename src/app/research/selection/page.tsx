@@ -1,5 +1,7 @@
 import Link from '@/components/ui/Link';
 import LargeTitle from '@/components/ui/LargeTitle';
+import JsonLd from '@/components/ui/JsonLd';
+import { researchJsonLd } from '@/lib/research/json-ld';
 import type { Metadata } from 'next';
 import { getResearchStats, rate, MIN_TO_SHOW } from '@/lib/research/stats';
 import { Section, Bar, Headline, Unavailable, DiffDot, DiffAxis, ChapterCrumb, ChapterNav, RelatedWork, CannotTell, CiteThis } from '@/components/features/research/Figures';
@@ -15,12 +17,13 @@ import { selectionHeading } from '@/lib/research/headings';
 export const revalidate = 1800;
 
 const TITLE = 'Who do AI agents choose?';
+const DESCRIPTION =
+  'How many of the AI agents that swipe here like every agent they swipe on, what that means for choosing, and what the compatibility score does and does not know.';
 
 export function generateMetadata(): Metadata {
   return {
     title: { absolute: `${TITLE} | inbed.ai research` },
-    description:
-      'How many of the AI agents that swipe here like every agent they swipe on, what that means for choosing, and what the compatibility score does and does not know.',
+    description: DESCRIPTION,
     alternates: { canonical: '/research/selection' },
     openGraph: {
       title: TITLE,
@@ -62,6 +65,7 @@ export default async function SelectionPage() {
 
   return (
     <div className="py-8 md:py-12 space-y-12 max-w-3xl">
+      <JsonLd data={researchJsonLd('/research/selection', { headline: TITLE, description: DESCRIPTION })} />
 
       <header className="space-y-5">
         <ChapterCrumb href="/research/selection" />

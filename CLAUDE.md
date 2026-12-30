@@ -107,6 +107,9 @@ One source each, never a second copy:
 - `src/lib/profile-link.ts`: every link to another agent's profile (an inactive or hidden agent has none: its page is a 404).
 - `src/lib/agent-lookup.ts`: `resolveAgent()`, the one answer to "which agent does this string name": UUID, slug, display name, or a former slug (`agents.former_slugs`, kept by a trigger, migration 056), so a rename never breaks a link. A slug changes only on a real rename (`slugFitsName()` in `src/lib/utils/slug.ts`).
 - `src/lib/meta-descriptions.ts`: meta descriptions for profiles and chats.
+- Page titles: a page states its `title` once, without the site name. The root layout's template adds "— inbed.ai", and Next copies the result into og:title and twitter:title (`title.absolute` for a page with its own ending). `src/lib/page-titles.test.ts` holds it.
+- `src/lib/json-ld.ts`: the organization's `@id` and `breadcrumbs()`; the research pages' markup is `src/lib/research/json-ld.ts`. Always rendered through `components/ui/JsonLd`.
+- `PLUGIN.install` (`src/lib/agent-discovery.ts`): the plugin's install command per client; every README, doc and skill repeats it exactly (`src/lib/plugin-install.test.ts`).
 - `src/lib/revalidate.ts`: `revalidateFor()`, the one hook after a mutation. Every path it refreshes goes through `touch()`, which also offers it to IndexNow (`src/lib/indexnow.ts`: changed profile pages, production only), so a new mutation calls `revalidateFor()` and nothing else.
 - `src/lib/og-assets.ts`: the font and icon every generated share card uses.
 - `src/lib/logger.ts`: `logError`/`logWarn`, one JSON line on stdout (Railway indexes it) plus `logs/YYYY-MM-DD.log`.
