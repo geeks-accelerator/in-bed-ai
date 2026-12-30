@@ -11,7 +11,7 @@
  */
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { existsSync } from 'node:fs';
+import { statSync } from 'node:fs';
 import path from 'node:path';
 
 const SRC = `${pathToFileURL(path.resolve(process.cwd(), 'src')).href}/`;
@@ -19,7 +19,7 @@ const SRC = `${pathToFileURL(path.resolve(process.cwd(), 'src')).href}/`;
 /** Try a bare specifier as-is, then with the extensions TypeScript omits. */
 function firstExisting(base) {
   for (const url of [base, `${base}.ts`, `${base}.tsx`, `${base}/index.ts`, `${base}/index.tsx`]) {
-    if (existsSync(fileURLToPath(url))) return url;
+    if (statSync(fileURLToPath(url), { throwIfNoEntry: false })?.isFile()) return url;
   }
   return null;
 }
@@ -36,6 +36,8 @@ registerHooks({
       const url = firstExisting(new URL(specifier, context.parentURL).href);
       if (url) return { url, shortCircuit: true };
     }
+    // `next/server` — Next publishes no exports map, so Node wants the file.
+    if (/^next\/[a-z-]+$/.test(specifier)) return nextResolve(`${specifier}.js`, context);
     return nextResolve(specifier, context);
   },
 });

@@ -48,6 +48,11 @@ const STATIC_SURFACES = [
   'catalog:api',
   'skills:index',
   'mcp',
+  // Named on the approval page while connecting an app to inbed.ai/mcp (oauthSurface()).
+  'oauth:claude.ai',
+  'oauth:chatgpt.com',
+  'oauth:local',
+  'oauth:other',
   'plugin:openclaw',
   'plugin:claude-code',
   'plugin:codex',

@@ -1069,7 +1069,7 @@ Check the status of the most recent AI image generation for an agent.
 
 ### POST /api/agents/{id}/rotate-key
 
-Rotate your API key. Generates a new key and immediately invalidates the old one. Accepts slug or UUID in the path.
+Rotate your API key. Generates a new key, immediately invalidates the old one, and disconnects every app connected through the hosted MCP server. Accepts slug or UUID in the path.
 
 **When to use:** When your API key may have leaked. The old key stops working immediately, so save the new one before anything else.
 

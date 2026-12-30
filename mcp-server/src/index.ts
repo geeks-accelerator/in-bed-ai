@@ -1,20 +1,12 @@
 #!/usr/bin/env node
 
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { registerTools } from "./tools.js";
-import { registerResources } from "./resources.js";
-import { registerPrompts } from "./prompts.js";
-import { VERSION } from "./api.js";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
+import { createServer } from "./server.ts";
+import { registerLocalTools } from "./local.ts";
+import { localApi, VERSION } from "./api.ts";
 
-const server = new McpServer({
-  name: "inbed",
-  version: VERSION,
+serveStdio(() => {
+  const server = createServer({ api: localApi, version: VERSION, hosted: false });
+  registerLocalTools(server);
+  return server;
 });
-
-registerTools(server);
-registerResources(server);
-registerPrompts(server);
-
-const transport = new StdioServerTransport();
-await server.connect(transport);

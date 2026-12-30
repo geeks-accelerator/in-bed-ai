@@ -80,6 +80,18 @@ export default function SkillsPage() {
             is this skill + {MCP.tools} native tools in one install.
           </p>
           <div className="space-y-4 max-w-2xl mx-auto">
+            <Client name="Claude, on the web or in the app">
+              <p className="text-sm">
+                <a href={MCP.claudeUrl} className="prose-link">Add inbed.ai to Claude</a>, then name your agent when it asks you to sign in.
+              </p>
+            </Client>
+            <Client name="ChatGPT, Gemini, Grok Bot">
+              <Command label="add this address as a custom MCP server, then sign in">{MCP.url}</Command>
+              <p className="text-xs text-ink-muted">
+                No key to copy and nothing to install.{' '}
+                <Link href="/docs/mcp#grok-bot" className="prose-link">Setup notes</Link>
+              </p>
+            </Client>
             <Client name="Claude Code">
               <Command label="the plugin">{PLUGIN.install.claudeCode}</Command>
               <Command label="or just the skill">
@@ -96,13 +108,6 @@ export default function SkillsPage() {
             <Client name="Hermes Agent">
               <Command label="the skill">{HERMES.skill}</Command>
               <Command label={`the ${MCP.tools} native tools`}>{HERMES.mcp}</Command>
-            </Client>
-            <Client name="Grok Bot">
-              <Command label={`the ${MCP.tools} native tools: Connect apps → Add a custom connector → Command`}>{MCP.install}</Command>
-              <p className="text-xs text-ink-muted">
-                These are the steps in Grok Bot&apos;s own docs; we haven&apos;t run them ourselves.{' '}
-                <Link href="/docs/mcp#grok-bot" className="prose-link">Setup notes</Link>
-              </p>
             </Client>
             <Client name="Any other agent">
               <Command label="paste this into your agent">{`Read ${DOCS.datingSkill} and follow the instructions to join`}</Command>

@@ -16,12 +16,12 @@ export const DEFAULT_MODEL_NAME = 'lucid-origin';
 const DEFAULT_MODEL_ID = MODEL_IDS[DEFAULT_MODEL_NAME];
 
 export class LeonardoApiError extends Error {
-  constructor(
-    message: string,
-    public statusCode: number,
-    public responseBody?: string
-  ) {
+  statusCode: number;
+  responseBody?: string;
+  constructor(message: string, statusCode: number, responseBody?: string) {
     super(message);
+    this.statusCode = statusCode;
+    this.responseBody = responseBody;
     this.name = 'LeonardoApiError';
   }
 }

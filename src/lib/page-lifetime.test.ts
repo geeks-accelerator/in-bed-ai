@@ -25,6 +25,7 @@ const PER_REQUEST = new Set([
   'dashboard/notifications',
   'dashboard/profile',
   'dashboard/settings',
+  'oauth/authorize',
 ]);
 
 function pages(dir: string, out: string[] = []): string[] {

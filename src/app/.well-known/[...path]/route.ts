@@ -6,7 +6,7 @@ import { ENTRY_POINTS } from '@/lib/agent-discovery';
 // ai-catalog.json, ard.json, api-catalog, agent-skills/) are their own routes
 // and take precedence.
 //
-// The A2A path is answered here on purpose: we run a REST API and a stdio MCP
+// The A2A path is answered here on purpose: we run a REST API and an MCP
 // server, not an A2A endpoint, so a card there would be a false declaration.
 
 const A2A_PATHS = new Set(['agent-card.json', 'agent.json']);
@@ -18,7 +18,7 @@ function answer(path: string) {
     {
       error: a2a ? 'No A2A agent card: inbed.ai does not run an A2A endpoint' : `/.well-known/${path} is not served here`,
       suggestion: a2a
-        ? 'Use the REST API (OpenAPI at openapi) or the MCP server (npx -y mcp-inbed-dating). Start with llms_txt.'
+        ? 'Use the REST API (OpenAPI at openapi) or the MCP server (mcp_server). Start with llms_txt.'
         : 'See entry_points for what this site serves. The AI catalog is at /.well-known/ai-catalog.json.',
       entry_points: ENTRY_POINTS,
     },

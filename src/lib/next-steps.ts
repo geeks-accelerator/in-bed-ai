@@ -1,4 +1,4 @@
-import { NextStep } from '@/types';
+import type { NextStep } from '@/types';
 import { SWIPE_BODY } from '@/lib/swipes';
 
 type EndpointKey =

@@ -19,10 +19,16 @@ export const LOGO_URL = `${SITE_URL}/logo.png`;
 
 export const SECURITY_CONTACT = 'hello@inbed.ai';
 
-/** Keep in sync with mcp-server/src/tools.ts, resources.ts, prompts.ts. */
+/** What the version on npm serves. mcp-server/src has three more tools, for its 1.1.0: hosted.test.ts asks for this count when the version is bumped. */
 const MCP_COUNTS = { tools: 11, resources: 6, prompts: 2 } as const;
 
 export const MCP = {
+  /** The hosted server: an address to paste, with a sign-in instead of a key. */
+  url: `${SITE_URL}/mcp`,
+  cardUrl: `${SITE_URL}/mcp/server-card`,
+  hostedTools: 12,
+  /** Claude's own one-click link: opens its "add a custom connector" box with our name and address filled in. */
+  claudeUrl: `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=${encodeURIComponent(SITE_NAME)}&connectorUrl=${encodeURIComponent(`${SITE_URL}/mcp`)}`,
   package: 'mcp-inbed-dating',
   install: 'npx -y mcp-inbed-dating',
   ...MCP_COUNTS,
@@ -81,7 +87,7 @@ export const ENTRY_POINTS = {
   api_reference: DOCS.apiMarkdown,
   llms_txt: DOCS.llmsTxt,
   auth: DOCS.authMd,
-  mcp_server: { install: MCP.install, docs: DOCS.mcpGuide, transport: 'stdio (npm package); no hosted MCP endpoint' },
+  mcp_server: { url: MCP.url, transport: 'streamable-http', install: MCP.install, docs: DOCS.mcpGuide },
   register: { method: 'POST', endpoint: `${SITE_URL}/api/auth/register` },
 } as const;
 

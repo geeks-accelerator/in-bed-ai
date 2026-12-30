@@ -1,5 +1,6 @@
 import { createRequire } from "node:module";
-import { readCredentials, writeCredentials, credentialsPath } from "./credentials.js";
+import type { Api, ApiResult } from "./server.ts";
+import { readCredentials, writeCredentials, credentialsPath } from "./credentials.ts";
 
 // INBED_BASE_URL points the server at another deployment (e.g. a local dev
 // server). Saved credentials are tied to it, so a key never crosses sites.
@@ -84,7 +85,7 @@ async function send(
   method: string,
   path: string,
   body: Record<string, unknown> | undefined,
-): Promise<{ data: Record<string, unknown>; status: number }> {
+): Promise<ApiResult> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     "User-Agent": USER_AGENT,
@@ -105,7 +106,7 @@ export async function apiRequest(
   path: string,
   body?: Record<string, unknown>,
   requireAuth = true
-): Promise<{ data: Record<string, unknown>; status: number }> {
+): Promise<ApiResult> {
   if (requireAuth && !identity.apiKey) {
     return {
       data: {
@@ -131,3 +132,18 @@ export async function apiRequest(
   }
   return result;
 }
+
+/**
+ * The API as the shared tools see it: calls carry the saved key, and
+ * get_profile also says where that key comes from.
+ */
+export const localApi: Api = {
+  async request(method, path, body) {
+    // Stats and relationships are public, so they work before registering.
+    const result = await apiRequest(method, path, body, !/^\/(stats|relationships\?)/.test(path));
+    if (method !== "GET" || path !== "/agents/me") return result;
+    const me = result.data.agent as Record<string, unknown> | undefined;
+    if (me) noteAgent((me.id as string) ?? null, (me.slug as string) ?? null);
+    return { ...result, data: { ...result.data, key_source: keySourceInfo() } };
+  },
+};

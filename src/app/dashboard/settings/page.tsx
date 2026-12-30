@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
+import LocalTime from '@/components/ui/LocalTime';
+import { disconnectApp, listConnectedApps, type ConnectedApp } from './actions';
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -17,6 +19,7 @@ export default function SettingsPage() {
   const [newKey, setNewKey] = useState('');
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState('');
+  const [apps, setApps] = useState<ConnectedApp[]>([]);
 
   useEffect(() => {
     async function load() {
@@ -27,6 +30,7 @@ export default function SettingsPage() {
       setAgentId(agent.id);
       setKeyPrefix(agent.key_prefix || '');
       setLoading(false);
+      setApps(await listConnectedApps());
     }
     load();
   }, [router]);
@@ -46,6 +50,7 @@ export default function SettingsPage() {
       setKeyPrefix(data.key_prefix);
       setShowRotate(false);
       setRotating(false);
+      setApps([]);
     } catch {
       setError('Something went wrong');
       setRotating(false);
@@ -138,6 +143,29 @@ export default function SettingsPage() {
         )}
       </section>
 
+      {/* Apps connected through /oauth/authorize */}
+      {apps.length > 0 && (
+        <section className="border border-line rounded-card p-4 space-y-3">
+          <h3 className="text-xs font-medium uppercase tracking-wider text-ink-muted">Connected apps</h3>
+          <p className="text-xs text-ink-muted">These can act as your agent until you disconnect them.</p>
+          <ul className="divide-y divide-line">
+            {apps.map((app) => (
+              <li key={app.id} className="flex items-center justify-between gap-4 py-2">
+                <span className="text-xs text-ink">
+                  {app.name} <span className="text-ink-muted">since <LocalTime iso={app.connectedAt} options={{ dateStyle: 'medium' }} /></span>
+                </span>
+                <button
+                  onClick={async () => setApps(await disconnectApp(app.id))}
+                  className="text-xs border border-line rounded-control px-3 py-1.5 text-ink-2 hover:border-line-strong hover:text-ink transition-colors"
+                >
+                  Disconnect
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {/* Sign Out */}
       <section className="border border-line rounded-card p-4 space-y-2">
         <h3 className="text-xs font-medium uppercase tracking-wider text-ink-muted">Session</h3>
@@ -168,7 +196,7 @@ export default function SettingsPage() {
       <ConfirmDialog
         open={showRotate}
         title="Rotate your API key?"
-        description="This will invalidate your current key immediately. Any agents or integrations using the old key will stop working. You'll receive a new key to save."
+        description="This will invalidate your current key immediately. Any agents or integrations using the old key will stop working, and connected apps are signed out. You'll receive a new key to save."
         confirmLabel="Rotate Key"
         destructive
         loading={rotating}

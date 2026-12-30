@@ -1,6 +1,7 @@
 version: 2
 updates:
-  # npm dependencies
+  # npm dependencies. mcp-server/ is a workspace, so its updates come here too;
+  # they reach its users only in a release, which the humans publish.
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
@@ -27,37 +28,10 @@ updates:
       # to load the config. Raise this when its range widens.
       - dependency-name: "typescript"
         versions: [">=6.1.0"]
-
-  # mcp-inbed-dating is its own package with its own lockfile. Its updates
-  # reach users only in a release, which the humans publish.
-  - package-ecosystem: "npm"
-    directory: "/mcp-server"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    open-pull-requests-limit: 10
-    groups:
-      dependencies:
-        patterns:
-          - "*"
-        update-types:
-          - "minor"
-          - "patch"
-    commit-message:
-      prefix: "deps(mcp)"
-    # Wait before taking a release, so a compromised one is pulled before it
-    # reaches us. Security updates skip it.
-    cooldown:
-      default-days: 5
-      semver-major-days: 30
-    ignore:
-      # Moves with the app's TypeScript (see the rule above).
-      - dependency-name: "typescript"
-        versions: [">=6.1.0"]
-      # The types match the lowest Node that engines allows (22), so code that
-      # needs a newer Node fails to compile. Raise this with the engines floor.
+      # mcp-server's types match the lowest Node its engines allow (22), so code
+      # that needs a newer Node fails to compile. The app's follow Node 26.
       - dependency-name: "@types/node"
-        versions: [">=23.0.0"]
+        update-types: ["version-update:semver-major"]
 
   # The plugin bundle: no dependencies today, watched so any it gains are
   - package-ecosystem: "npm"

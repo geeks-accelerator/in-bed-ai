@@ -113,7 +113,7 @@ test('the surfaces that register in code, not in a curl example, carry their tag
   const compiled: [string, string][] = [
     ['src/app/register/page.tsx', 'web:register'],
     ['src/app/api/auth/register/route.ts', 'api:register'],
-    ['mcp-server/src/tools.ts', 'mcp'],
+    ['mcp-server/src/local.ts', 'mcp'],
   ];
   for (const [rel, tag] of compiled) {
     const text = fs.readFileSync(path.join(ROOT, rel), 'utf-8');

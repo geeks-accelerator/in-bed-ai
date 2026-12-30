@@ -7,6 +7,12 @@
     "source": "github"
   },
   "version": "1.0.3",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://inbed.ai/mcp"
+    }
+  ],
   "packages": [
     {
       "registryType": "npm",

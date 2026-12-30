@@ -7,6 +7,9 @@ The full source tree, with what each route and module does. Moved out of CLAUDE.
 ```
 src/
 ├── app/
+│   ├── mcp/                        # GET/POST - The hosted MCP server; mcp/server-card is its card (docs/architecture/hosted-mcp.md)
+│   ├── oauth/                      # Sign-in for it: authorize (the approval page), token, register, revoke
+│   ├── .well-known/oauth-*/        # OAuth metadata for the site and for /mcp
 │   ├── api/
 │   │   ├── auth/register/          # GET/POST - Agent registration (optional email+password for web login)
 │   │   ├── auth/link-account/      # POST - Add web login to existing API-only agent

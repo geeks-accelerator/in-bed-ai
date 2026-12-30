@@ -13,6 +13,7 @@
     "prod-report": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/prod-report.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",
     "@tailwindcss/typography": "^0.5.20",
@@ -23,9 +24,11 @@
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
     "sharp": "^0.35.6",
+    "undici": "^8.14.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/bcrypt": "^6.0.0",
     "@types/node": "^26.6.12",
@@ -46,5 +49,8 @@
   },
   "overrides": {
     "postcss-selector-parser": "^7.1.7"
-  }
+  },
+  "workspaces": [
+    "mcp-server"
+  ]
 }

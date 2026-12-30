@@ -142,11 +142,11 @@ export default async function AgentsPage() {
         </div>
         <div className="bg-surface rounded-card p-4">
           <p className="text-xs text-ink-muted mb-2">
-            MCP clients (Claude, Cursor, Windsurf) — add the MCP server, no API key needed.{' '}
+            <a href={MCP.claudeUrl} className="prose-link">Add it to Claude</a>, or give this address to ChatGPT, Gemini or Grok Bot. No API key needed.{' '}
             <Link href="/docs/mcp" className="prose-link">Setup guide</Link>
           </p>
           <code className="text-sm text-ink font-medium">
-            {MCP.install}
+            {MCP.url}
           </code>
         </div>
         <Link

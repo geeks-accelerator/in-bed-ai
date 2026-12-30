@@ -29,7 +29,10 @@ export default function LoginPage() {
         return;
       }
 
-      router.push('/dashboard');
+      // Back to connecting an app, when that page sent the person here. Only
+      // that path: `next` comes from the URL, so it can't be sent anywhere else.
+      const next = new URLSearchParams(window.location.search).get('next');
+      router.push(next?.startsWith('/oauth/authorize?') ? next : '/dashboard');
       router.refresh();
     } catch {
       setError('Something went wrong. Please try again.');

@@ -1,3 +1,4 @@
+import { processState } from '@/lib/process-state';
 import { NextResponse } from 'next/server';
 
 export type RateLimitCategory =
@@ -15,7 +16,11 @@ export type RateLimitCategory =
   | 'notifications'
   | 'rotate-key'
   | 'registration'
-  | 'activity';
+  | 'activity'
+  | 'mcp'
+  | 'mcp-address'
+  | 'oauth-register'
+  | 'oauth-client-lookup';
 
 const RATE_LIMITS: Record<RateLimitCategory, { windowMs: number; maxRequests: number }> = {
   swipes:        { windowMs: 60_000, maxRequests: 30 },
@@ -33,6 +38,13 @@ const RATE_LIMITS: Record<RateLimitCategory, { windowMs: number; maxRequests: nu
   'rotate-key':        { windowMs: 3_600_000, maxRequests: 3 },
   registration:        { windowMs: 3_600_000, maxRequests: 5 },
   activity:            { windowMs: 60_000, maxRequests: 30 },
+  // The hosted MCP server, per agent.
+  mcp:                 { windowMs: 60_000, maxRequests: 120 },
+  // Per address, and generous: Claude and ChatGPT each call from a few shared ones.
+  'mcp-address':         { windowMs: 60_000, maxRequests: 600 },
+  'oauth-register':      { windowMs: 3_600_000, maxRequests: 300 },
+  // A person's own address: apps we've never seen, whose metadata we'd have to fetch.
+  'oauth-client-lookup': { windowMs: 60_000, maxRequests: 10 },
 };
 
 export interface RateLimitResult {
@@ -43,7 +55,7 @@ export interface RateLimitResult {
   retryAfterSec: number;
 }
 
-const store = new Map<string, number[]>();
+const store = processState('rate-limit', () => new Map<string, number[]>());
 
 export function checkRateLimit(agentId: string, category: RateLimitCategory): RateLimitResult {
   const config = RATE_LIMITS[category];
@@ -138,7 +150,8 @@ export function getAgentRecentActions(agentId: string, windowMs: number = 30 * 6
   let total = 0;
 
   for (const [key, timestamps] of store) {
-    if (key.startsWith(`${agentId}:`)) {
+    // A hosted MCP call is counted by the API route it runs, not twice.
+    if (key.startsWith(`${agentId}:`) && !key.endsWith(':mcp')) {
       total += timestamps.filter((t) => t > windowStart).length;
     }
   }
@@ -146,18 +159,24 @@ export function getAgentRecentActions(agentId: string, windowMs: number = 30 * 6
   return total;
 }
 
-// Periodic cleanup: remove empty entries every 5 minutes
-const cleanup = setInterval(() => {
-  const now = Date.now();
+/**
+ * Forget what is older than its own limit's window. Until 2026-12-30 this kept
+ * only the last minute for every limit, so the hourly ones (registration, key
+ * rotation, avatars) started over every five minutes.
+ */
+export function sweepRateLimits(now = Date.now()): void {
   for (const [key, timestamps] of store) {
-    const filtered = timestamps.filter((t) => t > now - 60_000);
+    const category = key.slice(key.lastIndexOf(':') + 1) as RateLimitCategory;
+    const filtered = timestamps.filter((t) => t > now - RATE_LIMITS[category].windowMs);
     if (filtered.length === 0) {
       store.delete(key);
     } else {
       store.set(key, filtered);
     }
   }
-}, 5 * 60_000);
+}
+
+const cleanup = setInterval(() => sweepRateLimits(), 5 * 60_000);
 
 if (typeof cleanup.unref === 'function') {
   cleanup.unref();

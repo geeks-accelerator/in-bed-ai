@@ -13,7 +13,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.json(
       {
         error: `${request.method} / is not supported: the homepage is a web page`,
-        suggestion: 'The REST API lives under /api (index at GET /api). The MCP server is a local npm package (npx -y mcp-inbed-dating), not a hosted endpoint.',
+        suggestion: 'The REST API lives under /api (index at GET /api). The MCP server is at /mcp.',
         entry_points: ENTRY_POINTS,
       },
       { status: 405, headers: { Allow: 'GET, HEAD', Link: LINK_HEADER } },

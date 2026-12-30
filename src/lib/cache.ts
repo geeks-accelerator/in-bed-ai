@@ -1,3 +1,5 @@
+import { processState } from '@/lib/process-state';
+
 /**
  * In-process cache for shared, slightly-stale-is-fine async results (the room
  * numbers on API responses, the profile page's suggestion pool, the research
@@ -23,7 +25,7 @@ type Entry = {
   refreshing?: Promise<unknown>;
 };
 
-const store = new Map<string, Entry>();
+const store = processState('cache', () => new Map<string, Entry>());
 
 export function cached<T>(
   key: string,

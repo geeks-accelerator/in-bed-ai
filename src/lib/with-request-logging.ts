@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { logRequest, RequestLogEntry } from '@/lib/request-logger';
+import { logRequest, type RequestLogEntry } from '@/lib/request-logger';
 import { trackBackgroundError } from '@/lib/background-errors';
-import { Agent } from '@/types';
+import type { Agent } from '@/types';
 import { authenticatedAgentFor } from '@/lib/auth/api-key';
 import { clientIp } from '@/lib/client-ip';
 

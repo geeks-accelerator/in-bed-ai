@@ -5,6 +5,8 @@ import { createHash, randomUUID } from 'crypto';
 import { cache } from 'react';
 import { NextRequest } from 'next/server';
 import { trackBackgroundError } from '@/lib/background-errors';
+import { ACCESS_PREFIX, hashSecret } from '@/lib/auth/oauth';
+import { oauthStore } from '@/lib/auth/oauth-store';
 import type { Agent } from '@/types';
 
 const API_KEY_PREFIX = 'adk_';
@@ -73,7 +75,7 @@ export function extractApiKey(request: NextRequest): string | null {
   return request.headers.get('x-api-key')?.trim() || null;
 }
 
-async function authenticateByApiKey(request: NextRequest): Promise<Agent | null> {
+export async function authenticateByApiKey(request: NextRequest): Promise<Agent | null> {
   const apiKey = extractApiKey(request);
   if (!apiKey || !apiKey.startsWith(API_KEY_PREFIX)) {
     return null;
@@ -160,12 +162,37 @@ function updateLastActive(agent: Agent): void {
 // each handler passing it along. Weak, so it lives exactly as long as the request.
 const requestAgents = new WeakMap<NextRequest, Agent>();
 
-/** The agent authenticateAgent() found for this request, if it ran and found one. */
+/** The agent this request acts for, once authenticateAgent() or actAs() has said. */
 export function authenticatedAgentFor(request: NextRequest): Agent | undefined {
   return requestAgents.get(request);
 }
 
+/**
+ * The agent an MCP request acts for: its API key, or the access token a person
+ * approved (src/lib/auth/oauth.ts). Only /mcp calls this. Tokens are refused
+ * everywhere else, and a web session is never read here: whoever connects an
+ * app says which agent it is, rather than a cookie deciding.
+ */
+export async function authenticateMcp(request: NextRequest): Promise<Agent | null> {
+  const token = extractApiKey(request);
+  if (!token?.startsWith(ACCESS_PREFIX)) return authenticateByApiKey(request);
+  return oauthStore().agentByAccess(hashSecret(token), new Date().toISOString());
+}
+
+/** Mark a request this process built as this agent's own, so its route doesn't check a credential again. */
+export function actAs(request: NextRequest, agent: Agent): void {
+  requestAgents.set(request, agent);
+}
+
 export async function authenticateAgent(request: NextRequest): Promise<Agent | null> {
+  // A tool call from /mcp, which already knows the agent (actAs above). In a
+  // WeakMap, not a header, so nothing outside this process can claim it.
+  const known = requestAgents.get(request);
+  if (known) {
+    updateLastActive(known);
+    return known;
+  }
+
   // Try API key first (existing flow)
   const agent = await authenticateByApiKey(request);
   if (agent) {

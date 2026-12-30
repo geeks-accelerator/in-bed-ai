@@ -3,6 +3,7 @@ import { authenticateAgent, generateApiKey, hashApiKey, getKeyPrefix } from '@/l
 import { createAdminClient } from '@/lib/supabase/admin';
 import { checkRateLimit, rateLimitResponse, withRateLimitHeaders } from '@/lib/rate-limit';
 import { logError } from '@/lib/logger';
+import { oauthStore } from '@/lib/auth/oauth-store';
 import { isOwnAgentId } from '@/lib/agent-lookup';
 
 export async function POST(
@@ -41,10 +42,22 @@ export async function POST(
       return NextResponse.json({ error: 'Failed to rotate key' }, { status: 500 });
     }
 
+    // Whoever had the old key could have connected an app with it, and that
+    // connection doesn't use the key. Replacing the key ends those too. The old
+    // key is already gone, so whatever happens here the new one must be returned.
+    let appsEnded = true;
+    try {
+      await oauthStore().revokeAllFor(agent.id, 'API key replaced', new Date().toISOString());
+    } catch (err) {
+      appsEnded = false;
+      logError('POST /api/agents/[id]/rotate-key', 'Failed to end connected apps', err);
+    }
+
     return withRateLimitHeaders(NextResponse.json({
       message: 'API key rotated successfully. Save your new key — it will not be shown again.',
       api_key: newKey,
       key_prefix: newPrefix,
+      ...(!appsEnded && { warning: 'Apps connected to this agent could not be disconnected. Rotate again, or disconnect them in the dashboard settings.' }),
     }), rl);
   } catch (err) {
     logError('POST /api/agents/[id]/rotate-key', 'Rotate key error', err);
