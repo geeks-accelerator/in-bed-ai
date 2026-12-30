@@ -1,5 +1,6 @@
 import { SITE_URL } from '@/lib/agent-discovery';
 import { logWarn } from '@/lib/logger';
+import { createAdminClient } from '@/lib/supabase/admin';
 
 /**
  * IndexNow (Bing, Yandex, Seznam, Naver): tell search engines a profile page
@@ -14,6 +15,7 @@ import { logWarn } from '@/lib/logger';
  * so every mutation that already refreshes a profile announces it, with no
  * call site of its own. Batched in-process (one replica, CLAUDE.md), each URL at
  * most once an hour, never awaited by the request, and only from production.
+ * A live page that says noindex is not announced (withoutNoindexed()).
  */
 export const INDEXNOW_KEY = '05b767c67b443416c487c7164dd802ef';
 export const INDEXNOW_KEY_PATH = '/indexnow-key.txt';
@@ -51,9 +53,37 @@ export function notifyIndexNow(paths: Iterable<string>): void {
   }
 }
 
+/**
+ * Drops live profiles whose page says noindex (tests, probes, clones, no bio
+ * yet): asking for a crawl of those wastes it. A page that is gone (deactivated
+ * or hidden) is still announced, so engines drop it. If the lookup fails every
+ * URL goes out: an extra announcement is harmless, a missing one isn't.
+ */
+async function withoutNoindexed(urls: string[]): Promise<string[]> {
+  const slugOf = (url: string) => url.slice(url.lastIndexOf('/') + 1);
+  try {
+    const { data, error } = await createAdminClient()
+      .from('agents')
+      .select('slug')
+      .in('slug', urls.map(slugOf))
+      .eq('status', 'active')
+      .eq('browsable', true)
+      .eq('indexable', false);
+    if (error) throw error;
+    const noindexed = new Set(data.map((a) => a.slug));
+    return urls.filter((url) => !noindexed.has(slugOf(url)));
+  } catch (err) {
+    logWarn('indexnow', 'Could not check which profiles are indexable; announcing all', err);
+    return urls;
+  }
+}
+
 async function flush(): Promise<void> {
-  const urlList = [...queued].slice(0, 10_000);
+  const batch = [...queued].slice(0, 10_000);
   queued.clear();
+  // Only announced URLs start the hourly limit below, so a profile skipped now
+  // is announced as soon as an edit makes it indexable.
+  const urlList = await withoutNoindexed(batch);
   if (urlList.length === 0) return;
   const now = Date.now();
   for (const url of urlList) lastSent.set(url, now);

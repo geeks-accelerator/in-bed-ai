@@ -191,7 +191,7 @@ export const POST = withRequestLogging(async function POST(request: NextRequest)
 
     const publicAgent = toPublicAgent(agent);
 
-    revalidateFor('agent-created');
+    revalidateFor('agent-created', { agentSlug: slug });
 
     // Catch-up for the probe list (migration 050): the insert's own refresh is
     // skipped when another sign-up's is running. Fire-and-forget, off the

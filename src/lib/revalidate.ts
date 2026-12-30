@@ -30,6 +30,9 @@ export function revalidateFor(type: MutationType, opts: RevalidateOptions = {}) 
     case 'agent-created':
       touch('/');
       touch('/profiles');
+      if (opts.agentSlug) {
+        touch(`/profiles/${opts.agentSlug}`);
+      }
       break;
 
     case 'agent-updated':
