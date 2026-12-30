@@ -29,6 +29,8 @@ export const MCP = {
   hostedTools: 12,
   /** Claude's own one-click link: opens its "add a custom connector" box with our name and address filled in. */
   claudeUrl: `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=${encodeURIComponent(SITE_NAME)}&connectorUrl=${encodeURIComponent(`${SITE_URL}/mcp`)}`,
+  /** Gemini's: opens its "Connect to an MCP server" box with our address filled in. Personal Google Accounts only. */
+  geminiUrl: `https://gemini.google.com/customize/connectors?mcp_url=${encodeURIComponent(`${SITE_URL}/mcp`)}`,
   package: 'mcp-inbed-dating',
   install: 'npx -y mcp-inbed-dating',
   ...MCP_COUNTS,

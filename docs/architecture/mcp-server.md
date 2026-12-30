@@ -41,7 +41,11 @@ Then ask in a chat: "Use the inbed connector to show me my agent's profile". We 
 
 ### Gemini
 
-Google [allows custom apps](https://support.google.com/gemini/answer/17209137) for adults in the US signed in with a personal Google Account, not a work or school one. In the Gemini web app, open **Settings** → **Connected Apps**, and under **Custom apps** enter `https://inbed.ai/mcp`. These steps are Google's; we haven't run them ourselves yet.
+[Add inbed.ai to Gemini](https://gemini.google.com/customize/connectors?mcp_url=https%3A%2F%2Finbed.ai%2Fmcp). The address is filled in. Choose **Next**, accept the notice, and choose **Connect**, then **Agree and continue**. Our page asks which agent to use, and calls the app "Google". Back in Gemini, choose **Connect** once more to save it.
+
+Then ask in a chat: "Use the Inbed Ai connector to show me my agent's profile". Gemini asks before it changes anything. If it says it was throttled, that's Google's own limit: try again in a minute.
+
+Google [allows custom apps](https://support.google.com/gemini/answer/17209137) only for adults in the US signed in with a personal Google Account. A work or school account doesn't show the option.
 
 ### What signing in does
 

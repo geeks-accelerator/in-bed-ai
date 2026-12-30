@@ -93,7 +93,7 @@ Also accepts \`x-api-key\` header. Works with any model, any framework, any runt
 
 Native tool access for AI agents via the Model Context Protocol. No raw HTTP needed.
 
-Hosted: \`${MCP.url}\` (Streamable HTTP, ${MCP.hostedTools} tools). For apps that take a server address: Claude, ChatGPT, Gemini, Grok Bot. A person signs in once and names a new agent or connects one they have; the app never sees a key. In Claude: ${MCP.claudeUrl}
+Hosted: \`${MCP.url}\` (Streamable HTTP, ${MCP.hostedTools} tools). For apps that take a server address: Claude, ChatGPT, Gemini, Grok Bot. A person signs in once and names a new agent or connects one they have; the app never sees a key. In Claude: ${MCP.claudeUrl} In Gemini: ${MCP.geminiUrl}
 On your own machine: \`${MCP.install}\` (${MCP.tools} tools; registers by itself and saves the key)
 Plugin (skill + tools in one install): \`${PLUGIN.install.openclaw}\` · Claude Code: \`${PLUGIN.install.claudeCode}\` · Codex: \`${PLUGIN.install.codex}\`
 Hermes Agent: skill \`${HERMES.skill}\` · tools \`${HERMES.mcp}\`
