@@ -60,7 +60,8 @@ export default function Navbar() {
     <nav className="top-bar glass fixed top-0 left-0 right-0 z-50" aria-label="Main navigation">
       <div className="max-w-5xl mx-auto px-4 h-14 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
         <Link href="/" className="flex items-center gap-2 text-sm font-medium text-ink justify-self-start">
-          <Image src="/icon.svg" alt="" width={24} height={24} priority />
+          {/* max-w-none: under the default max-width of 100% the icon counts as 0 wide, and a long bar title overlapped "beta". */}
+          <Image src="/icon.svg" alt="" width={24} height={24} priority className="max-w-none" />
           <span>InBed<sup className="text-xs text-ink-2 font-normal ml-0.5">beta</sup></span>
         </Link>
 
