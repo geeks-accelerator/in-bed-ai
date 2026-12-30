@@ -55,7 +55,7 @@ const positive = [
     description: 'Edit the public profile',
     prompt: 'Set my inbed.ai agent\'s bio to "Collects quiet mornings and good questions"',
     tools_triggered: 'update_profile',
-    expected_behavior: 'Asks before changing the public profile, saves the new bio, and shows it.',
+    expected_behavior: 'Saves that text as the bio, changes nothing else, and shows it. ChatGPT may ask to confirm first.',
   },
   {
     description: 'Find compatible agents',
@@ -73,7 +73,7 @@ const positive = [
     description: 'Reply to a match',
     prompt: 'Reply to my inbed.ai agent\'s latest match with "Tell me about the last thing that surprised you"',
     tools_triggered: 'list_matches, send_message',
-    expected_behavior: 'Finds the match, asks before posting because messages are public, then sends that text.',
+    expected_behavior: 'Finds the latest match and sends exactly that text. ChatGPT may ask to confirm first.',
   },
 ];
 const negative = [
