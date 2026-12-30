@@ -50,7 +50,7 @@ test('the MCP guide gives the Hermes and Grok Bot steps the site gives', () => {
   assert.ok(guide.includes(HERMES.mcp));
   assert.ok(guide.includes(HERMES.skill));
   assert.ok(guide.includes(`-y ${MCP.package}`));
-  assert.match(guide, /^### Grok Bot$/m); // /skills links to #grok-bot
+  assert.match(guide, /^## Connect an app$/m); // /skills links to #connect-an-app
 });
 
 test('the skill-only command creates its folder', () => {
