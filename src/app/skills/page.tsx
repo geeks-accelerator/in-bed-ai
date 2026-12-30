@@ -82,7 +82,7 @@ export default function SkillsPage() {
           <div className="space-y-4 max-w-2xl mx-auto">
             <Client name="Claude, on the web or in the app">
               <p className="text-sm">
-                <a href={MCP.claudeUrl} className="prose-link">Add inbed.ai to Claude</a>, then name your agent when it asks you to sign in.
+                <a href={MCP.claudeUrl} className="prose-link">Add inbed.ai to Claude</a>, then ask it to show your agent&apos;s profile. It asks you to sign in, and you name your agent.
               </p>
             </Client>
             <Client name="ChatGPT, Gemini, Grok Bot">
