@@ -40,6 +40,8 @@ Rules to keep:
 - **A new key is shown once, in the page.** Approval is a server action, so the key is never in a URL or stored.
 - **Every token keeps its row until it expires**, so a used refresh token is always recognised. Sent again within a minute it
   still works (a client racing itself, or a lost answer); later it ends the connection, because someone else may hold it.
+- **A deactivated or suspended agent's connection can't renew** (`invalid_grant`), so the app asks the person to sign in
+  again. Handing it tokens that `/mcp` then refuses kept Claude renewing and failing in a loop.
 - **No limit on `/oauth/token`.** Tokens can't be guessed, and everyone on Claude shares a few addresses: a limit there lets one
   person lock out the rest. For the same reason `/mcp` counts a signed-in client by its agent.
 - **App redirect schemes are an allow list** (`APP_SCHEMES` in `oauth.ts`, or one named after a domain). Browsers register

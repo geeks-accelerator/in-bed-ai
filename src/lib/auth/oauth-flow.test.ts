@@ -193,6 +193,16 @@ test('an expired token, a suspended agent, and a replaced key each end access at
   assert.deepEqual(await store.grantsOf(AGENT.id, new Date().toISOString()), []);
 });
 
+test("a closed agent's app can't renew its sign-in, so it asks the person to sign in again", async () => {
+  const { body } = await signIn();
+  for (const status of ['inactive', 'suspended']) {
+    store.agents.get(AGENT.id)!.status = status as Agent['status'];
+    const r = await refreshWith(body.refresh_token);
+    assert.equal(r.status, 400);
+    assert.equal(r.body.error, 'invalid_grant');
+  }
+});
+
 test('revoking always answers 200, and ends the connection when the token is real', async () => {
   const { body } = await signIn();
   assert.equal((await revoke.POST(form('/oauth/revoke', { token: 'ado_nope' }))).status, 200);

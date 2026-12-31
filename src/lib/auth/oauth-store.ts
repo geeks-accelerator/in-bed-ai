@@ -47,7 +47,7 @@ export interface TokenPair {
   refreshExpiresAt: string;
 }
 
-/** What taking a refresh token found: its connection and when it was first used (null: just now, by this request). Null when unknown, expired, or the connection ended. */
+/** What taking a refresh token found: its connection and when it was first used (null: just now, by this request). Null when unknown, expired, the connection ended, or the agent isn't active. */
 export type TakenRefresh = { grant: OAuthGrant; usedAt: string | null } | null;
 
 /** What taking a code found: a fresh code (now used), a code already used (and the grant it minted), or nothing. */
@@ -151,10 +151,10 @@ export function supabaseOAuthStore(): OAuthStore {
       // Conditional update: only one request can turn an unused token into a used one.
       const fresh = check(await db().from('oauth_tokens').update({ used_at: nowIso })
         .eq('token_hash', refreshHash).eq('kind', 'refresh').is('used_at', null).gt('expires_at', nowIso).select('token_hash')) as unknown[];
-      const row = check(await db().from('oauth_tokens').select('used_at, grant:oauth_grants!inner(*)')
+      const row = check(await db().from('oauth_tokens').select('used_at, grant:oauth_grants!inner(*, agent:agents!inner(status))')
         .eq('token_hash', refreshHash).eq('kind', 'refresh').gt('expires_at', nowIso).maybeSingle()) as unknown as
-        { used_at: string | null; grant: GrantRow } | null;
-      if (!row || row.grant.revoked_at) return null;
+        { used_at: string | null; grant: GrantRow & { agent: Pick<Agent, 'status'> } } | null;
+      if (!row || row.grant.revoked_at || row.grant.agent.status !== 'active') return null;
       return { grant: toGrant(row.grant), usedAt: fresh?.length ? null : row.used_at };
     },
     async addTokens(grantId, tokens) {
@@ -232,7 +232,7 @@ export function memoryOAuthStore(agents: Map<string, Agent> = new Map()): OAuthS
     },
     async takeRefresh(hash, nowIso) {
       const found = find(hash, 'refresh', nowIso);
-      if (!found) return null;
+      if (!found || agents.get(found.grant.agentId)?.status !== 'active') return null;
       const { usedAt } = found.token;
       found.token.usedAt ??= nowIso;
       return { grant: found.grant, usedAt };
